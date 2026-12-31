@@ -67,7 +67,7 @@
  {
   "id": "spring-boot-old",
   "regex": "\\bSpring Boot (3\\.\\d+|3\\.x|4\\.[01])\\b",
-  "exempt": "migrat|upgrad|from Spring Boot 3",
+  "exempt": "from Spring Boot 3",
   "why": "Spring Boot 4.2.1 (S15)"
  },
  {

@@ -3011,7 +3011,7 @@ Still one deployable, but with strict in-process module boundaries enforced by b
 
 p. 179
 
-> The intermediate pattern is often the right destination. Modules within one Spring Boot process have clear public APIs and private internals that other modules cannot reach. Enforcement is the key bit: Spring Modulith (org.springframework.modulith:spring-modulith-starter-core, GA since the Spring Boot 3 line and supported on Spring Boot 4) gives you first-class module boundaries with @ApplicationModule, package-private internals, and ApplicationModuleListener for cross-module events. ArchUnit in CI is the testing-time enforcement. Modules can share a database, but each owns a schema and no cross-schema joins are allowed. Spring Modulith specifically anticipates this: each @ApplicationModule documents itself as a candidate service.
+> The intermediate pattern is often the right destination. Modules within one Spring Boot process have clear public APIs and private internals that other modules cannot reach. Enforcement is the key bit: Spring Modulith (org.springframework.modulith:spring-modulith-starter-core, GA since the Spring Boot 3 line; Spring Modulith 2.2 targets Spring Boot 4.2) gives you first-class module boundaries with @ApplicationModule, package-private internals, and ApplicationModuleListener for cross-module events. ArchUnit in CI is the testing-time enforcement. Modules can share a database, but each owns a schema and no cross-schema joins are allowed. Spring Modulith specifically anticipates this: each @ApplicationModule documents itself as a candidate service.
 
 ## [205] APPENDIX K · DECOMPOSED DBS · Modular monolith with decomposed databases (sldId 460)
 

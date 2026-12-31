@@ -132,6 +132,7 @@ em dash from the opening notes paragraph and drops its closing kicker. `Quarkus.
 flagd provider to 0.15.1 in the slide 253 code and replaces the em dash in the slide 1 subtitle
 with a colon.
 
-`Spring.fix13` (S15-2) refreshes the Spring pins in the speaker notes to Spring Boot 4.2.1,
-Spring Framework 7.1.1 and OpenTelemetry Java agent 2.34.0, removes an em dash from the
-modular monolith notes and drops that paragraph's opening kicker.
+`Spring.fix13` (S15-2) refreshes the Spring pins in the speaker notes to Spring Boot 4.2.1, Spring
+Framework 7.1.1 and OpenTelemetry Java agent 2.34.0, removes an em dash from the modular monolith
+notes and drops that paragraph's opening kicker. `Spring.fix14` states that Spring Modulith 2.2
+targets Spring Boot 4.2 in the same notes.

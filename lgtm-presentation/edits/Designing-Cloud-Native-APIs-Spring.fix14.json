@@ -1,0 +1,11 @@
+{
+ "ops": [
+  {
+   "op": "replace",
+   "scope": "notes",
+   "find": "GA since the Spring Boot 3 line and supported on Spring Boot 4)",
+   "repl": "GA since the Spring Boot 3 line; Spring Modulith 2.2 targets Spring Boot 4.2)",
+   "expect": 1
+  }
+ ]
+}
