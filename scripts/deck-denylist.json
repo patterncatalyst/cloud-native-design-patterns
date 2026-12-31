@@ -66,9 +66,17 @@
  },
  {
   "id": "spring-boot-old",
-  "regex": "\\bSpring Boot (3\\.\\d+|3\\.x|4\\.0)\\b",
+  "regex": "\\bSpring Boot (3\\.\\d+|3\\.x|4\\.[01])\\b",
   "exempt": "migrat|upgrad|from Spring Boot 3",
-  "why": "Spring Boot 4.1.1 (S3)"
+  "why": "Spring Boot 4.2.1 (S15)"
+ },
+ {
+  "id": "spring-otel-agent-old",
+  "regex": "agent 2\\.3[0-3]\\.",
+  "files": [
+   "Designing-Cloud-Native-APIs-Spring"
+  ],
+  "why": "the Spring examples attach OpenTelemetry Java agent 2.34.0 (S15)"
  },
  {
   "id": "go-old",

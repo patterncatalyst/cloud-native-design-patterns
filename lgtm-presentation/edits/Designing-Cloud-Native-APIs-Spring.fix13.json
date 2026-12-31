@@ -1,0 +1,46 @@
+{
+ "ops": [
+  {
+   "op": "replace",
+   "scope": "notes",
+   "find": "The intermediate pattern that's often the right destination, not a stepping stone. Modules",
+   "repl": "The intermediate pattern is often the right destination. Modules",
+   "expect": 1
+  },
+  {
+   "op": "replace",
+   "scope": "notes",
+   "find": "and supported on Spring Boot 4.1.1)",
+   "repl": "and supported on Spring Boot 4)",
+   "expect": 1
+  },
+  {
+   "op": "replace",
+   "scope": "notes",
+   "find": "Spring Modulith specifically anticipates this \u2014 each @ApplicationModule",
+   "repl": "Spring Modulith specifically anticipates this: each @ApplicationModule",
+   "expect": 1
+  },
+  {
+   "op": "replace",
+   "scope": "notes",
+   "find": "Spring Boot 4.1.1",
+   "repl": "Spring Boot 4.2.1",
+   "expect": 2
+  },
+  {
+   "op": "replace",
+   "scope": "notes",
+   "find": "Spring Framework 7.0.9",
+   "repl": "Spring Framework 7.1.1",
+   "expect": 1
+  },
+  {
+   "op": "replace",
+   "scope": "notes",
+   "find": "Java agent 2.32.0",
+   "repl": "Java agent 2.34.0",
+   "expect": 1
+  }
+ ]
+}
