@@ -104,7 +104,7 @@ Two factors dominate the code you write: **config from the environment**
 (factor III) and **health and readiness probes** the platform calls. Here it is
 in each stack: pick your tab.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // application.yaml (excerpt), examples/01-cloud-native-principles/spring-boot
@@ -214,31 +214,6 @@ async def readyz():
     except Exception:
         return JSONResponse({"status": "down", "checks": {"database": "unreachable"}}, 503)
     return {"status": "ready", "checks": {"database": "ok"}}
-```
-
-```cpp
-// main.cpp (excerpt), examples/01-cloud-native-principles/cpp; conan.lock pins every library
-using Callback = std::function<void(const HttpResponsePtr&)>;
-const char* env(const char* name, const char* fallback) {   // config from env, factor III
-  const char* v = std::getenv(name);  return v ? v : fallback;   // unset: the default
-}
-int main() {
-  g_version = env("SERVICE_VERSION", "1.0.0");
-  g_pool = std::make_unique<cndp::PgPool>(
-      env("PG_CONNINFO", "postgresql://appuser:apppass@postgres:5432/appdb"),
-      std::atoi(env("PG_POOL_SIZE", "4")));
-  app().registerHandler("/healthz", [](const HttpRequestPtr&, Callback&& cb) {
-    Json::Value j;  j["status"] = "ok";  cb(HttpResponse::newHttpJsonResponse(j));  // liveness
-  }, {Get});
-  app().registerHandler("/readyz", [](const HttpRequestPtr&, Callback&& cb) {
-    const bool db_ok = db_ready();             // SELECT 1 via the libpq pool (retry elided)
-    Json::Value j;  j["status"] = db_ok ? "ready" : "down";
-    auto resp = HttpResponse::newHttpJsonResponse(j);
-    if (!db_ok) resp->setStatusCode(k503ServiceUnavailable);   // down: out of rotation
-    cb(resp);
-  }, {Get});
-  app().addListener("0.0.0.0", 8080).run();    // factor VII: port binding
-}
 ```
 
 ```go

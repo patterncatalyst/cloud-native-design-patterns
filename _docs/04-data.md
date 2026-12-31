@@ -133,7 +133,7 @@ shape is identical everywhere: open one local transaction, persist the state
 change, persist the outbox row in the *same* transaction, commit. No broker call
 sits on the request path.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // order-service OrderService.java (excerpt): order row and outbox row, one transaction
@@ -210,25 +210,6 @@ async def create(body: OrderIn) -> Order:
 
 # No await-kafka on the request path: if the broker is down, the order still
 # commits and the event is delivered when CDC catches up.
-```
-
-```cpp
-// order-service (excerpt): order row + outbox row in one libpq transaction
-PGresult* res = PQexec(conn, "BEGIN");                // single local txn
-if (PQresultStatus(res) != PGRES_COMMAND_OK) { /* 500, nothing written */ }
-PQclear(res);
-const char* params_order[4] = {id.c_str(), sku.c_str(), quantity_s.c_str(), status.c_str()};
-res = PQexecParams(conn,
-    "INSERT INTO orders (id, sku, quantity, status) VALUES ($1, $2, $3, $4)",
-    4, nullptr, params_order, nullptr, nullptr, 0);   // the state change
-// on any error: PQexec(conn, "ROLLBACK") and answer 500
-const char* params_outbox[3] = {id.c_str(), "order.placed", payload_str.c_str()};
-res = PQexecParams(conn,
-    "INSERT INTO outbox (aggregate_id, event_type, payload) VALUES ($1, $2, $3::jsonb)",
-    3, nullptr, params_outbox, nullptr, nullptr, 0);  // atomic with the state change
-res = PQexec(conn, "COMMIT");                         // Debezium publishes the row
-// No Kafka call on the request path: if the broker is down the order
-// still commits, and the event is delivered when CDC catches up.
 ```
 
 ```go

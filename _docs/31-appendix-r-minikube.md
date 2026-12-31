@@ -89,7 +89,7 @@ service names to `localhost/cndp-05/<language>-<service>:v1`, and it appends the
 variables that language reads. Kubernetes expands `$(PG_PASSWORD)` in a later variable only if
 `PG_PASSWORD` is defined earlier in the list, which is why the credential variables sit in the base.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```yaml
 # overlays/spring-boot — appended to each Deployment's environment
@@ -129,14 +129,6 @@ variables that language reads. Kubernetes expands `$(PG_PASSWORD)` in a later va
 # overlays/python — memory limit 256Mi
 - name: DATABASE_URL
   value: "postgres://$(PG_USER):$(PG_PASSWORD)@cndp-postgres-rw:5432/appdb"
-- name: KAFKA_BOOTSTRAP
-  value: "cndp-kafka-bootstrap:9092"
-```
-
-```yaml
-# overlays/cpp — memory limit 256Mi
-- name: PG_CONNINFO
-  value: "postgresql://$(PG_USER):$(PG_PASSWORD)@cndp-postgres-rw:5432/appdb"
 - name: KAFKA_BOOTSTRAP
   value: "cndp-kafka-bootstrap:9092"
 ```

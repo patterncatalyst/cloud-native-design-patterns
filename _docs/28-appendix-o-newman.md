@@ -84,7 +84,7 @@ The collection *is* the API specification made executable. Point
 it at whichever implementation is running and the assertions are identical. Bringing the service
 under test up is the only language-specific step; the Newman command that follows is the same.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```bash
 # Spring Boot — start the service under test, then run the same collection
@@ -107,12 +107,6 @@ newman run orders.postman_collection.json -e local.postman_environment.json
 ```bash
 # Python / FastAPI — serve, then the same collection
 uvicorn app.main:app --port 8080 & # http://localhost:8080
-newman run orders.postman_collection.json -e local.postman_environment.json
-```
-
-```bash
-# C++ / Drogon — build and run, then the same collection
-cmake --build build && ./build/order-service &   # http://localhost:8080
 newman run orders.postman_collection.json -e local.postman_environment.json
 ```
 

@@ -43,7 +43,7 @@ windows, in each ecosystem. The JVM stacks use Kafka Streams; .NET uses Streamiz
 (a native Kafka Streams port); Python uses faust-streaming; C++ keeps bounded state
 in-process and reaches for Flink only when the state outgrows a single worker.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // stream-processor RevenueTopology.java (excerpt): order.placed -> revenue.by-merchant
@@ -144,30 +144,6 @@ async def aggregate(stream):
         await revenue_topic.send(key=order.merchant_id, value=Revenue(
             window_start=start, window_end=start + 300, merchant_id=order.merchant_id,
             revenue=revenue[order.merchant_id].value()))     # derived stream out
-```
-
-```cpp
-// stream-processor (excerpt, simplified): order.placed -> per-merchant tumbling
-// windows -> revenue.by-merchant. Bounded state fits in-process; joins: Flink.
-std::unordered_map<std::string, cndp::MerchantWindows> merchants_;  // open windows
-
-void aggregate(const std::string& merchant, int64_t ts, const cndp::Decimal& amount) {
-  auto it = merchants_.try_emplace(merchant,
-                cndp::MerchantWindows(window_seconds_)).first;   // WINDOW_SECONDS
-  auto update = it->second.apply(ts, amount);    // nullopt: late record, dropped
-  if (!update) return;
-  send("revenue.by-merchant", merchant,           // running total for the window
-       cndp::revenue_json(merchant, *update), 0);
-}
-
-bool commit_batch() {                            // after each batch of up to 500
-  producer_->flush(30000);                       // outputs delivery-reported first
-  if (reports_.failed() > 0) return false;       // else exit, replay from last commit
-  consumer_->commitSync();                       // then commit the input offsets
-  return true;
-}
-// The example re-keys order.placed through a repartition topic first, so each
-// merchant's records land on one partition and one instance.
 ```
 
 ```go

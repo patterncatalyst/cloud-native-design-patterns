@@ -69,7 +69,7 @@ the code and the trace id for correlation.
    alt="REST error handling in two layers. Choose the status class first: 4xx is a client error, fix the request and do not retry as-is; 429 or 503 means busy, back off and honour the Retry-After header; 5xx is a server error, retry idempotent calls with backoff. The body is an application/problem+json document (RFC 9457) carrying type, title, status 409, detail, instance, the machine code STOCK_UNAVAILABLE, and a traceId for correlation."
    caption="Figure E.2: REST errors (the HTTP status class is the category; an RFC 9457 problem+json body carries the specifics)" %}
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // Spring Framework 7's built-in ProblemDetail = RFC 9457 out of the box
@@ -178,34 +178,6 @@ async def on_stock_error(request: Request, exc: StockError):
         })
 ```
 
-```cpp
-// One central exception → wire mapping; Drogon middleware catches and shapes.
-struct StockError : public std::exception {
-  std::string detail;
-  explicit StockError(std::string d) : detail(std::move(d)) {}
-  const char* what() const noexcept override { return detail.c_str(); }
-};
-
-// Drogon error-handling middleware — one place: domain → wire
-Task<> error_middleware(HttpRequestPtr req, auto next) {
-  try { co_await next(req); }
-  catch (const StockError& e) {
-    json body = {
-      {"type",    "https://errors.acme.io/stock"},
-      {"title",   "Insufficient stock"},
-      {"status",  409},
-      {"detail",  e.detail},
-      {"code",    "STOCK_UNAVAILABLE"},         // stable
-      {"traceId", current_trace_id()},          // correlate
-    };
-    auto r = HttpResponse::newHttpJsonResponse(body);
-    r->setStatusCode(k409Conflict);
-    r->setContentTypeString("application/problem+json");  // RFC 9457
-    co_yield r;
-  }
-}
-```
-
 ```go
 // one central place: domain error → RFC 9457 problem+json
 type StockError struct{ Detail string }
@@ -260,7 +232,7 @@ the `RetryInfo` tells them precisely how long to back off.
    alt="gRPC error handling. The canonical status code is the contract: INVALID_ARGUMENT and NOT_FOUND are client bugs, don't retry; FAILED_PRECONDITION and ALREADY_EXISTS are state issues, don't retry; UNAVAILABLE and ABORTED are transient, retry with backoff; RESOURCE_EXHAUSTED means honour the RetryInfo delay; DEADLINE_EXCEEDED means tune the timeout and maybe retry. A google.rpc.Status in the trailers carries the rich details: code UNAVAILABLE 14, a message, an ErrorInfo with reason and domain, and a RetryInfo delay."
    caption="Figure E.3: gRPC errors (a canonical status code drives retry behaviour, with google.rpc.Status details in the trailers)" %}
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 import io.grpc.protobuf.StatusProto;
@@ -353,34 +325,6 @@ async def ReserveStock(self, request, context):
         await context.abort_with_status(rpc_status.to_status(status))
 ```
 
-```cpp
-// gRPC rich status: code + ErrorInfo + RetryInfo. C++ via grpc++ + google::rpc.
-#include <google/rpc/status.pb.h>
-#include <google/rpc/error_details.pb.h>
-
-grpc::Status Inventory::ReserveStock(grpc::ServerContext* ctx,
-                                     const ReserveRequest* req,
-                                     ReserveReply*         reply) {
-  if (inventory_down_) {
-    google::rpc::Status status;
-    status.set_code(static_cast<int>(grpc::StatusCode::UNAVAILABLE));
-    status.set_message("inventory temporarily down");
-    google::rpc::ErrorInfo info;                  // machine detail
-    info.set_reason("STOCK_DOWN");
-    info.set_domain("inventory");
-    google::rpc::RetryInfo retry;                 // back-off hint
-    retry.mutable_retry_delay()->set_seconds(2);
-    status.add_details()->PackFrom(info);
-    status.add_details()->PackFrom(retry);
-    return ::grpc::Status(
-        ::grpc::StatusCode::UNAVAILABLE, status.message(),
-        status.SerializeAsString());              // in trailer
-  }
-  // ... success path ...
-  return grpc::Status::OK;
-}
-```
-
 ```go
 // gRPC rich status: canonical code + ErrorInfo + RetryInfo (google.rpc)
 func (s *Inventory) ReserveStock(
@@ -427,7 +371,7 @@ the commit happens on *every* branch.
    alt="A Kafka consumer reads from the orders topic main partition and processes each record. On success it acks and commits, the happy path. On failure it routes the record to a retry.5s delayed-retry topic, then a retry.30s topic, and after N tries to an orders.DLQ dead-letter queue for alerting and tooling. The offset is committed either way, so a poison record never blocks head-of-line processing."
    caption="Figure E.4: Kafka (route failures to delayed-retry topics then a DLQ, and commit the offset on every branch so the partition never stalls)" %}
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 @Configuration
@@ -536,34 +480,6 @@ async for msg in consumer:
         await consumer.commit()        # commit so head-of-line is free
 ```
 
-```cpp
-// Bounded in-place retries, then a delayed-retry topic, then a DLQ.
-constexpr int MAX_RETRIES = 3;
-
-while (!stop_token.stop_requested()) {
-  std::unique_ptr<RdKafka::Message> msg(consumer->consume(100));
-  if (msg->err() != RdKafka::ERR_NO_ERROR) continue;
-  try {
-    handle(*msg);
-    consumer->commitSync(msg.get());                 // success
-  } catch (const PoisonError& e) {
-    int  attempts = read_header(*msg, "retries", 0);
-    auto value    = std::string(payload_of(*msg));
-    if (attempts < MAX_RETRIES) {
-      auto* h = RdKafka::Headers::create();
-      h->add("retries", std::to_string(attempts + 1));
-      produce_with_headers(*producer, "orders.retry.30s", value, h);   // delayed retry
-    } else {
-      auto* h = RdKafka::Headers::create();
-      h->add("error", "poison");
-      h->add("traceId", current_trace_id());
-      produce_with_headers(*producer, "orders.DLQ", value, h);         // DLQ
-    }
-    consumer->commitSync(msg.get());                 // free head-of-line
-  }
-}
-```
-
 ```go
 // bounded in-place retries, then a delayed-retry topic, then a DLQ (franz-go)
 const maxRetries = 3
@@ -618,7 +534,7 @@ client decides whether to retry only the part that failed.
    alt="A GraphQL partial-success response. The HTTP 200 response carries a data object where the order has id 1037 and total 59.90 but stock is null because that field failed. Alongside it an errors array entry names the failure: message inventory unavailable, the path to order then stock, and an extensions object with code UNAVAILABLE, retryable true, and a traceId. Every other field still returns."
    caption="Figure E.5: GraphQL (one HTTP 200, the failed field nulled, and an errors[] entry carrying the machine code in extensions)" %}
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // Spring for GraphQL: a DataFetcherExceptionResolver maps exceptions to
@@ -736,32 +652,6 @@ class Order:
                 extensions={"code": "UNAVAILABLE",   # machine code
                             "retryable": True,
                             "traceId": current_trace_id()})
-```
-
-```cpp
-{% raw %}// In cppgraphqlgen, throw service::schema_exception to null a single field.
-// Other fields in the same query still return data.
-class OrderResolver : public object::Order {
- public:
-  service::AwaitableScalar<int> getStock() const {     // one resolver
-    try {
-      co_return co_await inventory_.remaining(order_.sku);
-    } catch (const Unavailable& e) {
-      throw service::schema_exception{ {
-        service::schema_error{
-          "inventory unavailable",                  // safe message
-          {{ "path", "order.stock" }},              // the field
-          {{ "extensions", {
-              { "code",      "UNAVAILABLE" },        // machine
-              { "retryable", true            },
-              { "traceId",   current_trace_id() },
-          }}}
-        }
-      } };
-    }
-  }
-  // getId(), getSku(), getTotal() still return normally — partial response
-};{% endraw %}
 ```
 
 ```go

@@ -114,7 +114,7 @@ makes the structure literal: the domain declares plain interfaces for what it ne
 the application service is pure, and the REST handler is a three-line translation from
 protocol to a domain call.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // domain — the core declares the interfaces (ports) it needs; no framework
@@ -225,33 +225,6 @@ class PlaceOrder:
 @app.post("/orders")
 async def place_order(body: OrderIn, uc: PlaceOrder = Depends(build_uc)):
     return await uc(body.to_cmd())            # protocol -> domain, nothing more
-```
-
-```cpp
-// domain/ports.hpp — the domain declares the interfaces it needs (no framework)
-struct OrderRepository {                                   // outbound port
-  virtual ~OrderRepository() = default;
-  virtual void save(const Order& order) = 0;
-  virtual std::optional<Order> find_by_id(const std::string& id) = 0;
-};
-struct EventPublisher {                                    // outbound port
-  virtual ~EventPublisher() = default;
-  virtual void publish(const OrderPlaced& event) = 0;
-};
-// domain/service.hpp — the use case: pure logic, depends only on ports
-class PlaceOrderUseCase {
- public:
-  PlaceOrderUseCase(OrderRepository& repo, EventPublisher& publisher)
-      : repo_(repo), publisher_(publisher) {}
-  Order execute(const PlaceOrderCmd& cmd) {
-    if (cmd.quantity <= 0) throw std::invalid_argument("quantity must be positive");
-    Order order{generate_uuid(), cmd.sku, cmd.quantity, "placed"};  // aggregate
-    repo_.save(order);
-    publisher_.publish(OrderPlaced{order.id, order.sku, order.quantity});
-    return order;
-  }
- private: OrderRepository& repo_; EventPublisher& publisher_;
-};  // adapters/: rest_adapter.cpp (Drogon), pg_repository.hpp (libpq), log_publisher
 ```
 
 ```go

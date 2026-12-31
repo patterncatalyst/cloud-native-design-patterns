@@ -141,7 +141,7 @@ the request *body* and decides by payload (tenant, region, feature flag, user se
 can cut over one tenant at a time, watch it under real traffic, then widen. The URL is identical
 across both backends; only the content differs.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // Spring Web + RestClient — a content-aware proxy that reads the request
@@ -269,32 +269,6 @@ async def forward(upstream, request, body):
                              headers=dict(r.headers))
 ```
 
-```cpp
-// router/src/main.cpp (excerpt): route POST /orders by tenant during cutover
-g_service_urls["monolith"]    = env_m ? env_m : "http://monolith:8080";
-g_service_urls["new-service"] = env_n ? env_n : "http://new-service:8080";
-g_tenant_routes["acme"] = "new-service";            // cut Acme over first
-g_default_service = "monolith";                     // everyone else: legacy
-
-app().registerHandler("/orders",
-    [](const HttpRequestPtr& req, std::function<void(const HttpResponsePtr&)>&& cb) {
-      auto body = req->getJsonObject();             // decide by content
-      std::string tenant;
-      if (body && body->isMember("tenant")) tenant = (*body)["tenant"].asString();
-      forward_request(resolve_upstream(tenant), Post, "/orders",
-                      std::string(req->body()), std::move(cb));
-    },
-    {Post});
-
-// forward_request(): drogon::HttpClient to the chosen upstream, 502 on failure
-auto client = HttpClient::newHttpClient(upstream);
-auto fwd = HttpRequest::newHttpRequest();
-fwd->setMethod(method); fwd->setPath(path); fwd->setBody(body);
-client->sendRequest(fwd, [cb](ReqResult result, const HttpResponsePtr& resp) {
-  cb(result == ReqResult::Ok ? copy_of(resp) : bad_gateway());   // simplified
-});
-```
-
 ```go
 // content_router — route by request content during cutover (net/http middleware)
 const (
@@ -364,7 +338,7 @@ touching which is forbidden) and for adding capabilities the original never had.
    alt="The decorating collaborator: the new service wraps the old, adds capability, then becomes the API. Clients talk to a decorating service that sits in front of the legacy API and adds caching, audit, validation, rate-limiting, fan-out to Kafka, and metrics, while the legacy service stays unaware it has been wrapped and remains the source of truth. The decorator also emits events to Kafka as a new capability. Clients now talk to the decorator; the legacy service keeps running and is eventually replaced behind the decorator's API: unlike a plain proxy, the decorator owns behaviour, not just routing."
    caption="Figure K.7: The decorating collaborator: a real service wraps the legacy API, adds behaviour, and absorbs it over time, for legacy you cannot modify" %}
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // Spring REST that wraps a legacy /orders API and adds a Redis cache and
@@ -493,34 +467,6 @@ async def place_order(body: dict):
                               json.dumps(order).encode())
     await cache.delete(f"order:{order['id']}")              # 3. invalidate
     return order
-```
-
-```cpp
-// Drogon decorator wrapping a legacy /orders API: Redis caching of GET
-// responses and Kafka event emission on writes. The legacy service is unchanged.
-class OrdersDecorator : public drogon::HttpController<OrdersDecorator> {
- public:
-  METHOD_LIST_BEGIN
-    METHOD_ADD(OrdersDecorator::getOrder,   "/orders/{oid}", Get);
-    METHOD_ADD(OrdersDecorator::placeOrder, "/orders",       Post);
-  METHOD_LIST_END
-  Task<> getOrder(HttpRequestPtr req, auto cb, std::string oid) {
-    auto key = "order:" + oid;
-    if (auto hit = cache_.get(key)) {                    // 1. hit (sw/redis++)
-      cb(json_response(*hit)); co_return;
-    }
-    auto body = co_await legacy_.get("/orders/" + oid);  // 2. miss → legacy
-    cache_.setex(key, 60, body);                         // 3. populate
-    cb(json_response(body));
-  }
-  Task<> placeOrder(HttpRequestPtr req, auto cb) {
-    auto body = co_await legacy_.post("/orders", req->body());  // 1. legacy first
-    auto id   = json::parse(body)["id"].get<std::string>();
-    produce_to(*producer_, "order.placed", id, body);          // 2. emit (rdkafka++)
-    cache_.del("order:" + id);                                 // 3. invalidate
-    cb(json_response(body));
-  }
-};
 ```
 
 ```go

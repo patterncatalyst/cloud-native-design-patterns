@@ -111,7 +111,7 @@ message off the request path, and commits.
    alt="An HTTP request places an order and returns 201 immediately; the order-service publishes an order.placed fact to Kafka. A separate queue-worker pod (scaled by KEDA) drains the topic, processes the work (send email, resize image, generate report), commits the offset, and the heavy work never blocks the request."
    caption="Figure 7.3: The queue worker drains the topic off the request path; the request returns immediately" %}
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // ImageResizeWorker.java — off the request path, KEDA-scaled on lag
@@ -179,20 +179,6 @@ async def run_worker():
         payload = parse_payload(msg.value)
         await resize_and_store(payload)          # heavy work — never on the HTTP path
         await consumer.commit()                  # manual commit after success
-```
-
-```cpp
-// image_resize_worker.cc — librdkafka C++ consumer, KEDA-scaled on lag
-std::unique_ptr<RdKafka::KafkaConsumer> consumer(RdKafka::KafkaConsumer::create(conf.get(), err));
-consumer->subscribe({"image.uploaded"});
-
-while (!stop_token.stop_requested()) {
-  std::unique_ptr<RdKafka::Message> msg(consumer->consume(100));
-  if (msg->err() != RdKafka::ERR_NO_ERROR) continue;
-  auto payload = parse_payload(payload_of(*msg));
-  resize_and_store(payload);                     // heavy work — never on the HTTP path
-  consumer->commitSync(msg.get());               // manual commit after success
-}
 ```
 
 ```go

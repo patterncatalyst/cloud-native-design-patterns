@@ -66,7 +66,7 @@ spans for the business operations that matter.
 Here is auto-instrumentation plus one custom business span, per stack. Point it at
 the Collector; the framework integrations do the rest.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 # Containerfile — attach the OpenTelemetry Java agent (Spring Boot 4 needs no starter)
@@ -146,30 +146,6 @@ async def place_order(body: OrderIn):
     # trace_id flows: REST -> gRPC -> Kafka -> consumer
 ```
 
-```cpp
-// otel_init.cc — initialise once in main(), before serving traffic
-#include <opentelemetry/exporters/otlp/otlp_http_exporter_factory.h>
-#include <opentelemetry/sdk/trace/batch_span_processor_factory.h>
-#include <opentelemetry/sdk/trace/tracer_provider_factory.h>
-namespace otel = opentelemetry;
-
-void init_tracing() {
-  auto exporter  = otel::exporter::otlp::OtlpHttpExporterFactory::Create({});
-  auto processor = otel::sdk::trace::BatchSpanProcessorFactory::Create(  // BATCH, not Simple
-      std::move(exporter), {});
-  otel::trace::Provider::SetTracerProvider(
-      otel::sdk::trace::TracerProviderFactory::Create(std::move(processor)));
-}
-// No auto-instrumentation for Drogon + librdkafka: add a request
-// middleware that starts a span, and a custom span per business op.
-auto tracer = otel::trace::Provider::GetTracerProvider()->GetTracer("order-service");
-auto span   = tracer->StartSpan("reserve_stock");          // custom span
-auto scope  = tracer->WithActiveSpan(span);
-co_await inventory.ReserveStock(sku, qty);
-span->End();
-// trace_id flows: REST -> gRPC -> Kafka -> consumer
-```
-
 ```go
 // otel.go — init once in main(); otelhttp auto-instruments, add a custom span
 func main() {
@@ -210,7 +186,7 @@ Auto-instrumentation creates the trace spans, but the **metric** and the
 `trace_id` is stamped onto the line; that stamp is what lets you jump from a log
 straight to its trace:
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // OTel API counter + SLF4J. The OpenTelemetry Java agent supplies the SDK behind
@@ -265,22 +241,6 @@ def record_order(order):
     })
 ```
 
-```cpp
-{% raw %}// metric via the OTel C++ SDK; log via spdlog with the trace_id stamped on
-namespace otel = opentelemetry;
-auto meter   = otel::metrics::Provider::GetMeterProvider()->GetMeter("order-service");
-auto counter = meter->CreateUInt64Counter("orders.placed");
-
-void record_order(const Order& o) {
-    counter->Add(1, {{"sku", o.sku}});                    // metric
-    auto ctx = otel::trace::Tracer::GetCurrentSpan()->GetContext();
-    char tid[32];
-    ctx.trace_id().ToLowerBase16(tid);                    // 32 hex chars
-    spdlog::info("order placed sku={} id={} trace_id={}", o.sku, o.id,
-                 std::string_view(tid, 32));              // correlated log
-}{% endraw %}
-```
-
 ```go
 // metric via the OTel SDK; log via log/slog with the trace_id stamped on
 var (
@@ -332,7 +292,7 @@ hop in the W3C `baggage` header, so a value like `tenant.id` is available to eve
 service and can be attached to their spans and logs without threading it through each
 call signature:
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // OpenTelemetry Baggage rides the same context propagation as the trace
@@ -365,15 +325,6 @@ from opentelemetry import baggage, context
 ctx = baggage.set_baggage("tenant.id", request.tenant_id)
 context.attach(ctx)
 # any gRPC / Kafka call made under this context carries tenant.id
-```
-
-```cpp
-// OTel C++: set baggage on the current context and attach it
-namespace otel = opentelemetry;
-auto ctx      = otel::context::RuntimeContext::GetCurrent();
-auto with_bag = otel::baggage::SetBaggage(ctx, "tenant.id", request.tenant_id);
-auto token    = otel::context::RuntimeContext::Attach(with_bag);
-// downstream gRPC / Kafka calls carry tenant.id until token goes out of scope
 ```
 
 ```go

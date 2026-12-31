@@ -119,7 +119,7 @@ don't ask for the new field, so they're unaffected), mark superseded fields
    alt="A four-step GraphQL evolution flow with no version number. Add: a new field or type, additive and safe, clients opt in. Deprecated: mark the old field with a reason and replacement, still served. Watch usage: field-level metrics show who still queries it and drive migration. Retire: at zero usage, remove the field, the only breaking step."
    caption="Figure B.3: GraphQL evolves rather than versions: add, deprecate, watch usage, then retire" %}
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // spring-boot-starter-graphql — SDL schema; deprecated shows in introspection
@@ -181,23 +181,6 @@ class Order:
     total_minor: int                       # the replacement, added additively
 ```
 
-```cpp
-// cppgraphqlgen — the SDL directive drives introspection; code implements both
-// schema.graphql:
-//   type Order {
-//     id: ID!
-//     total: Float @deprecated(reason: "Use totalMinor (integer cents) instead.")
-//     totalMinor: Int!
-//   }
-class OrderResolver : public object::Order {
- public:
-  service::AwaitableScalar<double> getTotal() const { co_return total_; }   // deprecated
-  service::AwaitableScalar<int> getTotalMinor() const {                     // replacement
-    co_return static_cast<int>(total_ * 100);
-  }
-};
-```
-
 ```go
 // gqlgen — the SDL @deprecated directive shows in introspection automatically
 // schema.graphqls:
@@ -245,7 +228,7 @@ sets alongside the key; a consumer reads it and upcasts an old payload into the
 current shape before handling it. The producer side looks like this: the key stays
 identity, the version is metadata:
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // key is identity (partition + ordering); version is metadata, not the key
@@ -282,17 +265,6 @@ await producer.send_and_wait(
     key=order.id.encode(),                       # key = identity / partitioning
     value=serialize(order),                      # schema-aware serde
     headers=[("schema.version", b"2")])          # version as metadata
-```
-
-```cpp
-// librdkafka C++ API — key is identity, version is a header
-RdKafka::Headers* headers = RdKafka::Headers::create();
-headers->add("schema.version", "2");               // version as metadata
-auto value = serialize(order);
-producer->produce("order.placed", RdKafka::Topic::PARTITION_UA, RdKafka::Producer::RK_MSG_COPY,
-                  value.data(), value.size(),      // value
-                  order.id.data(), order.id.size(), // key = identity
-                  0, headers, nullptr);            // headers are owned by librdkafka on success
 ```
 
 ```go

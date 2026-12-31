@@ -19,7 +19,7 @@ Each of these is a perfectly ordinary WebSocket endpoint. Look at the connection
 registry in every one: it's **per-pod, not shared.** That single fact is the entire
 scaling problem.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 @Configuration                                  // spring-boot-starter-websocket
@@ -93,24 +93,6 @@ async def ws(sock: WebSocket, user_id: str):
             await handle(user_id, msg)
     except WebSocketDisconnect:
         clients.pop(user_id, None)
-```
-
-```cpp
-// Drogon WebSocket endpoint — per-pod state; the scaling problem starts here.
-class OrderWs : public drogon::WebSocketController<OrderWs> {
- public:
-  WS_PATH_LIST_BEGIN
-    WS_PATH_ADD("/ws/{user_id}");
-  WS_PATH_LIST_END
-  void handleNewConnection(const HttpRequestPtr& req,
-                           const WebSocketConnectionPtr& conn) override {
-    std::lock_guard lk{mu_};
-    clients_[req->getParameter("user_id")] = conn;  // THIS pod owns it — not shared!
-  }
- private:
-  std::mutex mu_;
-  std::unordered_map<std::string, WebSocketConnectionPtr> clients_;
-};
 ```
 
 ```go
@@ -223,7 +205,7 @@ in **Appendix B**. Encoding and sending the envelope looks like this in each sta
 the receive side is the mirror image: read the binary frame, parse the `Envelope`,
 and dispatch on `type`.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // BinaryWebSocketHandler — protobuf frames, not text
@@ -271,18 +253,6 @@ async def push(sock: WebSocket, seq: int, event: OrderPlaced):
     await sock.send_bytes(env.SerializeToString())     # one binary frame
 ```
 
-```cpp
-// Drogon — send a protobuf Envelope as a binary frame
-void push(const WebSocketConnectionPtr& conn, uint64_t seq,
-          const OrderPlaced& event) {
-  Envelope env;
-  env.set_version(2); env.set_seq(seq); env.set_type("OrderPlaced");
-  env.set_payload(event.SerializeAsString());         // nested protobuf
-  conn->send(env.SerializeAsString(),
-             WebSocketMessageType::Binary);            // one binary frame
-}
-```
-
 ```go
 // coder/websocket — write a protobuf Envelope as a binary frame
 func push(ctx context.Context, c *websocket.Conn, seq uint64, ev *pb.OrderPlaced) error {
@@ -299,7 +269,7 @@ The send side is half the story. The receive side is the mirror: read the
 binary frame, parse the `Envelope`, and dispatch on `type`. Every language follows
 the same structure: read binary, deserialize, switch.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // BinaryWebSocketHandler — receive and dispatch a protobuf Envelope
@@ -373,26 +343,6 @@ async def receive_loop(sock: WebSocket):
             event = OrderCancelled()
             event.ParseFromString(env.payload)
             await handle_order_cancelled(env.seq, event)
-```
-
-```cpp
-// Drogon — receive and dispatch a protobuf Envelope from a binary frame
-void handleNewMessage(const WebSocketConnectionPtr& conn,
-                      std::string&& message,
-                      const WebSocketMessageType& type) override {
-  if (type != WebSocketMessageType::Binary) return;
-  Envelope env;
-  env.ParseFromString(message);
-  if (env.type() == "OrderPlaced") {
-    OrderPlaced event;
-    event.ParseFromString(env.payload());
-    handle_order_placed(env.seq(), event);
-  } else if (env.type() == "OrderCancelled") {
-    OrderCancelled event;
-    event.ParseFromString(env.payload());
-    handle_order_cancelled(env.seq(), event);
-  }
-}
 ```
 
 ```go

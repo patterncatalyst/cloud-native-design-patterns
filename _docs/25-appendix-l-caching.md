@@ -45,7 +45,7 @@ discipline that keeps it correct is invalidating on writes.
    alt="A client calls the application, which reads the cache (GET), falls back to the database with a SELECT on a miss, then populates the cache with SETEX before returning. The application coordinates every step."
    caption="Figure L.1: Cache-aside: the application coordinates; a miss costs two round trips" %}
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // Spring Web + Spring Data JPA + Spring Data Redis — explicit cache-aside.
@@ -174,35 +174,6 @@ async def update_product(pid: str, body: dict):
     return {"ok": True}
 ```
 
-```cpp
-{% raw %}// Cache-aside with sw/redis++ + libpq.
-#include <sw/redis++/redis++.h>
-constexpr int TTL = 60;                       // seconds
-
-Task<> Products::get(HttpRequestPtr req, auto cb, std::string pid) {
-  auto key = "product:" + pid;
-  if (auto cached = cache_.get(key)) {        // 1. lookup
-    cb(json_response(*cached)); co_return;    //    hit
-  }
-  PgConn conn = co_await pg_.acquire();
-  auto row = conn.exec_params(                // 2. miss → DB
-    "SELECT id, name, price_cents FROM products WHERE id = $1", pid);
-  if (row.empty()) throw HttpException{404};
-  auto body = to_json(row).dump();
-  cache_.setex(key, TTL, body);               // 3. populate
-  cb(json_response(body));
-}
-
-Task<> Products::update(HttpRequestPtr req, auto cb, std::string pid) {
-  auto body = req->bodyJson();
-  PgConn conn = co_await pg_.acquire();
-  conn.exec_params("UPDATE products SET name=$1, price_cents=$2 WHERE id=$3",
-                   body["name"], body["price_cents"], pid);
-  cache_.del("product:" + pid);               // 4. invalidate
-  cb(json_response({{"ok", true}}));
-}{% endraw %}
-```
-
 ```go
 // cache-aside with go-redis + pgx
 const ttl = 60 * time.Second
@@ -253,7 +224,7 @@ declaratively (Spring's `@Cacheable`, Quarkus's `@CacheResult` and `Cache.get`, 
    alt="A client calls the application, which calls cache.get on a single interface. On a miss the cache itself runs a loader against the database. The application never sees the database directly."
    caption="Figure L.2: Read-through: the cache library owns the miss; the app sees one interface" %}
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // Spring Cache abstraction with Redis backing (Spring Boot 4, Jackson 3),
@@ -358,38 +329,6 @@ async def get_product(pid: str):
     return await products.get(pid)            # one interface; no if/else
 ```
 
-```cpp
-// Read-through wrapper. Caller calls get(); the template handles the rest.
-template <typename T>
-class ReadThrough {
-  using Loader = std::function<Task<std::optional<T>>(const std::string&)>;
-  sw::redis::Redis& redis_;
-  Loader loader_;
-  int ttl_;
-  std::string prefix_;
- public:
-  ReadThrough(sw::redis::Redis& r, Loader l, int ttl, std::string p)
-    : redis_(r), loader_(std::move(l)), ttl_(ttl), prefix_(std::move(p)) {}
-
-  Task<std::optional<T>> get(const std::string& id) {
-    auto key = prefix_ + id;
-    if (auto hit = redis_.get(key))           // cache hit
-      co_return T::from_json(json::parse(*hit));
-    auto value = co_await loader_(id);        // miss → loader
-    if (value)
-      redis_.setex(key, ttl_, value->to_json().dump());
-    co_return value;
-  }
-};
-// Wire once at startup — callers don't see Redis directly:
-ReadThrough<Product> products{ redis_, &load_product_from_db, 60, "product:" };
-
-Task<> Products::get(HttpRequestPtr req, auto cb, std::string pid) {
-  auto p = co_await products.get(pid);
-  cb(p ? json_response(*p) : not_found());
-}
-```
-
 ```go
 // read-through wrapper via generics; callers call Get(), never see Redis
 type ReadThrough[T any] struct {
@@ -436,7 +375,7 @@ frameworks express it as `@CachePut` (Spring) or a direct `SetAsync` (FusionCach
    alt="A client sends a write to the application, which writes the database first as the source of truth, then writes (SET) the cache second, before responding. Both stores are updated on the write path."
    caption="Figure L.3: Write-through: DB first, cache second (SET, not invalidate); never stale, pays both latencies" %}
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // Spring Cache: @CachePut runs the method body AND writes the return to cache.
@@ -528,23 +467,6 @@ async def update_product(pid: str, body: dict):
     return {"ok": True}
 ```
 
-```cpp
-{% raw %}Task<> Products::update(HttpRequestPtr req, auto cb, std::string pid) {
-  auto body = req->bodyJson();
-  auto key  = "product:" + pid;
-  PgTxn txn = co_await pg_.begin();
-  // 1. write the DB first — it's the source of truth
-  txn.exec_params("UPDATE products SET name=$1, price_cents=$2 WHERE id=$3",
-                  body["name"], body["price_cents"], pid);
-  auto updated = txn.fetch_one(
-    "SELECT id, name, price_cents FROM products WHERE id=$1", pid);
-  co_await txn.commit();
-  // 2. write the cache second — set, don't invalidate
-  cache_.setex(key, TTL, to_json(updated).dump());
-  cb(json_response({{"ok", true}}));
-}{% endraw %}
-```
-
 ```go
 func (s *Server) updateProduct(w http.ResponseWriter, r *http.Request) {
 	pid := r.PathValue("pid")
@@ -580,7 +502,7 @@ workload.
    alt="A client sends a write to the application, which writes only the database; the cache is untouched. A later read populates the cache lazily."
    caption="Figure L.4: Write-around: writes go to the DB only; the next read populates the cache" %}
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // Append-heavy data: events, audit logs, telemetry. Writes hit the DB only.
@@ -677,31 +599,6 @@ async def get_event(eid: str):
     return dict(row)
 ```
 
-```cpp
-{% raw %}// Append-heavy data: events, logs, telemetry. Writes go straight to the DB.
-Task<> Events::record(HttpRequestPtr req, auto cb) {
-  auto body = req->bodyJson();
-  PgTxn txn = co_await pg_.begin();
-  txn.exec_params(
-    "INSERT INTO events (id, type, payload, ts) VALUES ($1, $2, $3, NOW())",
-    body["id"], body["type"], body["payload"].dump());
-  co_await txn.commit();
-  // deliberately NOT writing to cache — most events are never read again
-  cb(json_response({{"ok", true}}));
-}
-
-// Read side is standard cache-aside
-Task<> Events::get(HttpRequestPtr req, auto cb, std::string eid) {
-  auto key = "event:" + eid;
-  if (auto hit = cache_.get(key)) { cb(json_response(*hit)); co_return; }
-  auto row = co_await pg_.fetch_one("SELECT * FROM events WHERE id=$1", eid);
-  if (row.empty()) throw HttpException{404};
-  auto body = to_json(row).dump();
-  cache_.setex(key, 60, body);
-  cb(json_response(body));
-}{% endraw %}
-```
-
 ```go
 // append-heavy data: writes hit the DB only; reads use cache-aside
 func (s *Server) recordEvent(w http.ResponseWriter, r *http.Request) {
@@ -756,7 +653,7 @@ value still in the cache, so an outage never drops a write silently.
    alt="A client writes to the application, which writes to the cache and acks immediately. A background flusher drains dirty keys from the cache to the database asynchronously in batches."
    caption="Figure L.5: Write-back: ack at cache speed; a background flusher persists later; a crash before flush loses unpersisted writes" %}
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 @PutMapping("/write-back/metrics/{mid}")   // CacheController (excerpt)
@@ -874,32 +771,6 @@ async def write_back_write(mid: str, body: MetricIn):
     return JSONResponse(status_code=202, content={"ok": True, "action": "cached-for-flush"})
 ```
 
-```cpp
-// cache-service main.cpp (excerpt), examples/25-caching/cpp: write-back
-app().registerHandler("/write-back/metrics/{id}",   // cache_val {id, payload}; body {ok, ...}
-    [](const HttpRequestPtr& req, Callback&& callback, const std::string& id) {
-      redis_set("metric:" + id, writer.write(cache_val), std::chrono::hours(1));  // 1. cache
-      redis_sadd("writeback:dirty", "metric:" + id);  // 2. mark dirty
-      auto resp = HttpResponse::newHttpJsonResponse(body);  resp->setStatusCode(k202Accepted);
-      callback(resp);                                 // 3. 202: queued, not yet durable
-    }, {Put});
-void writeback_flusher() {                          // std::thread, joined at shutdown
-  std::map<std::string, int> attempts;  int failures = 0;   // per-key failure count
-  while (!g_shutdown) {   // ... each cycle first sleeps std::min(2 << failures, 8) s
-    for (const auto& key : redis_smembers("writeback:dirty")) {  // key -> id, cached payload
-      auto res = g_flush_db->exec("INSERT INTO metrics (id, payload) VALUES ($1, $2) "
-          "ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, ts = NOW()",
-          {id, payload});
-      if (res && PQresultStatus(res.get()) == PGRES_COMMAND_OK) {
-        redis_srem("writeback:dirty", key);  attempts.erase(key);  continue;  // DB has it
-      }                                             // failed: stays dirty, retried next cycle
-      if (++attempts[key] >= kMaxFlushAttempts)     // bounded: park after 5 attempts
-        { redis_sadd("writeback:failed", key);  redis_srem("writeback:dirty", key); }
-    }   // ... failures + 1 (at most 2) after a cycle with a failure, 0 after a clean one
-  }
-}
-```
-
 ```go
 // main.go (excerpt), examples/25-caching/go: write-back
 func handleWriteBackPut(w http.ResponseWriter, r *http.Request) {
@@ -938,7 +809,7 @@ on a small hot set matters more than DB throughput.
    alt="A client reads through the application from a cache that is always warm. A background refresher tracks hot keys and fetches them from the database before their TTL expires, refreshing the cache so users never hit a cold miss."
    caption="Figure L.6: Refresh-ahead: a background task re-warms hot keys before TTL, eliminating user-visible cold misses" %}
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // @Scheduled task refreshes hot keys (a sorted-set, touched at read time) before TTL.
@@ -1092,40 +963,6 @@ async def get_product(pid: str):
     if not row: raise HTTPException(404)
     await cache.setex(key, TTL_S, json.dumps(dict(row)))
     return dict(row)
-```
-
-```cpp
-// A jthread refreshes hot keys (a sorted set, touched at read time) before TTL.
-constexpr int TTL_S = 60;
-constexpr int REFRESH_BEFORE_S = 10;
-
-Task<> Products::get(HttpRequestPtr req, auto cb, std::string pid) {
-  auto key = "product:" + pid;
-  cache_.zadd("product:hot", pid, now_seconds());  // touch
-  if (auto hit = cache_.get(key)) { cb(json_response(*hit)); co_return; }
-  auto row = co_await pg_.fetch_one("SELECT * FROM products WHERE id=$1", pid);
-  if (row.empty()) throw HttpException{404};
-  auto body = to_json(row).dump();
-  cache_.setex(key, TTL_S, body);
-  cb(json_response(body));
-}
-
-void refresher(std::stop_token st) {
-  while (!st.stop_requested()) {
-    std::this_thread::sleep_for(5s);
-    cache_.zremrangebyscore("product:hot", 0, now_seconds() - 300);
-    std::vector<std::string> hot;
-    cache_.zrange("product:hot", 0, -1, std::back_inserter(hot));
-    for (auto& pid : hot) {
-      auto ttl = cache_.ttl("product:" + pid);
-      if (ttl > 0 && ttl < REFRESH_BEFORE_S) {     // danger zone
-        auto row = pg_.fetch_one("SELECT * FROM products WHERE id=$1", pid);
-        if (!row.empty())
-          cache_.setex("product:" + pid, TTL_S, to_json(row).dump());
-      }
-    }
-  }
-}
 ```
 
 ```go

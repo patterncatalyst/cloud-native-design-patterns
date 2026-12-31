@@ -66,7 +66,7 @@ not before**: do the work, then acknowledge. Second, because you commit after, a
 crash mid-handler means redelivery, so delivery is **at-least-once** and your
 handlers **must be idempotent** (dedupe by message key or an idempotency key).
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // producer — order-service (or the Debezium relay) emits the fact
@@ -161,38 +161,6 @@ consumer = AIOKafkaConsumer("order.placed",
 async for msg in consumer:
     await send_email(deserialize(msg.value))
     await consumer.commit()                  # at-least-once; handler is idempotent
-```
-
-```cpp
-// librdkafka C++ API (rdkafka++) — producer, process-scoped, constructed once in main()
-std::string err;
-std::unique_ptr<RdKafka::Conf> conf(RdKafka::Conf::create(RdKafka::Conf::CONF_GLOBAL));
-conf->set("bootstrap.servers", cfg.kafka_bootstrap, err);
-conf->set("acks", "all", err);                 // wait for ISR ack — durable
-conf->set("enable.idempotence", "true", err);  // no dupes on producer retry
-conf->set("dr_cb", &delivery_report, err);     // RdKafka::DeliveryReportCb logs failures
-std::unique_ptr<RdKafka::Producer> producer(RdKafka::Producer::create(conf.get(), err));
-
-void publish_order_placed(const Order& o) {
-  auto value = serialize(o);                                          // serde
-  producer->produce("order.placed", RdKafka::Topic::PARTITION_UA, RdKafka::Producer::RK_MSG_COPY,
-                    value.data(), value.size(), o.id.data(), o.id.size(), 0, nullptr);
-  producer->poll(0);                           // serve delivery reports
-}
-
-// consumer — notification-service, Kafka-only by design
-std::unique_ptr<RdKafka::Conf> cconf(RdKafka::Conf::create(RdKafka::Conf::CONF_GLOBAL));
-cconf->set("bootstrap.servers", cfg.kafka_bootstrap, err);
-cconf->set("group.id", "notification-group", err); // offset tracked per group
-cconf->set("enable.auto.commit", "false", err);    // commit AFTER the side-effect
-std::unique_ptr<RdKafka::KafkaConsumer> consumer(RdKafka::KafkaConsumer::create(cconf.get(), err));
-consumer->subscribe({"order.placed"});
-for (;;) {
-  std::unique_ptr<RdKafka::Message> msg(consumer->consume(500));
-  if (msg->err() != RdKafka::ERR_NO_ERROR) continue;     // timeout / partition EOF
-  send_email(deserialize(payload_of(*msg)));             // do the work first
-  consumer->commitSync(msg.get());                       // at-least-once; handler idempotent
-}
 ```
 
 ```go
@@ -483,7 +451,7 @@ The core loop (consume, transform, re-emit) is the same in every stack. Here a
 validator consumes `order.placed`, derives `order.validated`, and produces it, holding
 no state:
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // Spring Kafka — the return value is produced to the @SendTo topic
@@ -521,17 +489,6 @@ async for msg in consumer:                            # consume order.placed
     validated = OrderValidated(order.id, validate(order))      # transform
     await producer.send_and_wait("order.validated",
         key=order.id.encode(), value=serialize(validated))     # produce
-```
-
-```cpp
-std::unique_ptr<RdKafka::Message> msg(consumer->consume(200));     // consume
-if (msg->err() == RdKafka::ERR_NO_ERROR) {
-  Order o = deserialize(payload_of(*msg));
-  auto out = serialize(OrderValidated{o.id, validate(o)});          // transform
-  producer->produce("order.validated", RdKafka::Topic::PARTITION_UA,
-                    RdKafka::Producer::RK_MSG_COPY, out.data(), out.size(),
-                    o.id.data(), o.id.size(), 0, nullptr);          // produce
-}
 ```
 
 ```go
@@ -572,7 +529,7 @@ local call. The cost is a second process per pod and one extra local hop, usuall
 fair price for the decoupling. Publishing through the sidecar carries no Kafka types in
 the service:
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // the sidecar (localhost, same pod) owns Kafka — no broker client here
@@ -613,18 +570,6 @@ stub = eventbus_pb2_grpc.EventBusStub(channel)        # channel → localhost:50
 def emit(o: Order):
     stub.Publish(eventbus_pb2.PublishRequest(
         topic="order.placed", key=o.id, payload=o.SerializeToString()))
-```
-
-```cpp
-// sidecar stub over a localhost channel — this service links no Kafka client
-auto sidecar = EventBus::NewStub(channel);
-void emit(const Order& o) {
-  PublishRequest req;
-  req.set_topic("order.placed"); req.set_key(o.id);
-  req.set_payload(o.SerializeAsString());
-  PublishReply reply; grpc::ClientContext ctx;
-  sidecar->Publish(&ctx, req, &reply);                // sidecar does serde + send
-}
 ```
 
 ```go
@@ -685,7 +630,7 @@ trade an event-driven system makes, spending storage and duplication to buy deco
 and autonomy. The consumer side is a fold into an upsert; the event alone is enough to
 build the row:
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 @KafkaListener(topics = "order.placed")             // ECST: the event carries the state
@@ -719,14 +664,6 @@ async for msg in consumer:                            # ECST consumer
     o = deserialize(msg.value)
     await views.upsert(OrderView(                      # local materialized view
         o.id, o.customer, o.total, o.status))          # no call-back to the source
-```
-
-```cpp
-std::unique_ptr<RdKafka::Message> msg(consumer->consume(200));
-if (msg->err() == RdKafka::ERR_NO_ERROR) {
-  Order o = deserialize(payload_of(*msg));
-  views.upsert(OrderView{o.id, o.customer, o.total, o.status});  // local view, no call-back
-}
 ```
 
 ```go
@@ -763,7 +700,7 @@ Maintaining a per-customer running total looks different in each ecosystem, beca
 embedded-store-plus-changelog machinery is exactly what the JVM stream-processing
 frameworks provide and the others assemble:
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // Spring Kafka Streams — the aggregate is a state store with an automatic changelog
@@ -812,16 +749,6 @@ async def aggregate(orders):
         totals[o.customer] += o.total            # running total, durable + rebuildable
 ```
 
-```cpp
-// no Kafka Streams in C++: keep a local store, mirror each write to a compacted topic
-double total = store.get(o.customer);            // local state store
-store.put(o.customer, total + o.total);          // update local state
-auto changelog = serialize(total + o.total);
-producer->produce("customer-totals", RdKafka::Topic::PARTITION_UA, RdKafka::Producer::RK_MSG_COPY,
-                  changelog.data(), changelog.size(),
-                  o.customer.data(), o.customer.size(), 0, nullptr);  // changelog: replay to rebuild
-```
-
 ```go
 // goka — a group table is a state store whose changelog goka manages and recovers
 func aggregate(ctx goka.Context, msg any) {
@@ -867,7 +794,7 @@ both sides at once.
 The same guarded upsert handles both out-of-order and duplicate status events, apply one
 only if its version beats what is already stored:
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 @KafkaListener(topics = "order.status")
@@ -905,13 +832,6 @@ async for msg in consumer:
     cur = await views.find(e.id)
     if cur is None or e.version > cur.version:         # ignore stale / duplicate
         await views.upsert(OrderView(e.id, e.status, e.version))
-```
-
-```cpp
-OrderStatus e = deserialize(payload_of(*msg));
-auto cur = views.find(e.id);
-if (!cur || e.version > cur->version)                  // last-writer-wins by version
-  views.upsert(OrderView{e.id, e.status, e.version});  // stale / duplicate ignored
 ```
 
 ```go
@@ -970,7 +890,7 @@ discipline from the stateful section) or the produce and the offset commit are w
 a **transaction** so they land **exactly once**. The transactional consume-process-produce
 looks like this:
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // Spring Kafka transactions — produce and offset commit are one atomic unit
@@ -1008,14 +928,6 @@ async with producer.transaction():
     await producer.send("order.validated",
         value=serialize(validate(o)), key=o.id.encode())
     await producer.send_offsets_to_transaction(offsets, group_id)
-```
-
-```cpp
-// rdkafka++ transactions (conf: transactional.id; init_transactions() once at startup)
-producer->begin_transaction();
-produce_to(*producer, "order.validated", o.id, validate(o));    // produce
-producer->send_offsets_to_transaction(offsets, consumer->groupMetadata(), timeout_ms);
-producer->commit_transaction(timeout_ms);                       // atomic
 ```
 
 ```go
@@ -1081,7 +993,7 @@ orchestrator drive both the forward steps and the compensations, which is easier
 about when there are many steps. A choreographed step is just a consume-act-emit handler
 that emits "advance" on success and "compensate" on failure:
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 @KafkaListener(topics = "order.placed")              // a choreographed saga step
@@ -1134,16 +1046,6 @@ async for msg in consumer:                            # a choreographed saga ste
         await producer.send("payment.failed", serialize(PaymentFailed(o.id))) # compensate
 ```
 
-```cpp
-Order o = deserialize(payload_of(*msg));
-try {
-  payments.charge(o.id, o.total);                     // local transaction
-  produce_to(*producer, "payment.taken", o.id, PaymentTaken{o.id});     // advance
-} catch (const PaymentDeclined&) {
-  produce_to(*producer, "payment.failed", o.id, PaymentFailed{o.id});   // compensate
-}
-```
-
 ```go
 o := deserialize(r.Value)
 if err := payments.Charge(o.ID, o.Total); err != nil {            // local transaction
@@ -1182,7 +1084,7 @@ CDC on that table) publish it. One commit, no lost or phantom events:
    alt="An edge router splits traffic: legacy paths go to the legacy monolith plus its database, and migrated paths go to new EDA services that grow over time. The legacy monolith's state is liberated to the event backbone (Kafka) via CDC plus the outbox, and the new services consume from the backbone. A note: the strangler migrates capability by capability behind the router, while CDC and the outbox feed the new side with no dual-write or big-bang cutover."
    caption="Figure 5.19: Strangling a monolith: route by capability, liberate state with CDC and the outbox, grow the new side" %}
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 @Transactional                                       // one DB transaction
@@ -1215,16 +1117,6 @@ async with session.begin():                          # one DB transaction
     session.add(order)                               # business state
     session.add(OutboxEvent("order.placed", order.id,
         serialize(OrderPlaced(order))))              # event row, same transaction
-```
-
-```cpp
-// libpq: one DB transaction, two statements
-PQclear(PQexec(conn, "BEGIN"));
-PQclear(PQexecParams(conn, "INSERT INTO orders (id, total) VALUES ($1, $2)",
-    2, nullptr, order_params, nullptr, nullptr, 0));              // business state
-PQclear(PQexecParams(conn, "INSERT INTO outbox(topic, key, payload) VALUES($1,$2,$3)",
-    3, nullptr, outbox_params, nullptr, nullptr, 0));             // event row
-PQclear(PQexec(conn, "COMMIT"));                      // atomic — a relay ships it
 ```
 
 ```go

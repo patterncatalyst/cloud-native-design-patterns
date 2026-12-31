@@ -27,7 +27,7 @@ applied to the saga's own progress.
    alt="Four ways a saga can keep its state. In-memory: a dict or object only, lost on pod restart, not for production. DB state machine: one row per saga instance with status and context JSON, and you own the transitions. Event-sourced: append step events and rebuild by replay, with full audit history. Workflow engine: Temporal or Camunda, durable execution with retries and timers built in. Whatever the store, the state transition and the outbound command must commit together."
    caption="Figure D.1: Where saga state can live; the DB-backed state machine is the workhorse, but the commit-together rule is the same for all" %}
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // SagaOrchestrator.java — DB-backed state machine; advance one step per call
@@ -105,24 +105,6 @@ async def advance(saga_id: str):
             s.status = "COMPLETED"
 ```
 
-```cpp
-// saga_orchestrator.cc — DB-backed state machine; advance one step per call
-constexpr std::array steps = {"charge_payment", "reserve_stock", "book_shipping"};
-
-void advance(PGconn* conn, std::string_view saga_id) {
-  PQclear(PQexec(conn, "BEGIN"));                // libpq: state + command commit together
-  auto s = get_saga_for_update(conn, saga_id);   // row lock (SELECT … FOR UPDATE)
-  if (s.status != "RUNNING") return;             // idempotent: already done/failed
-  auto step = steps[s.step_index];
-  auto result = invoke(step, s.context);         // call the owning service
-  s.context[step] = result;                      // accumulate output into context
-  ++s.step_index;
-  if (s.step_index == steps.size()) s.status = "COMPLETED";
-  update_saga(conn, s);
-  PQclear(PQexec(conn, "COMMIT"));
-}
-```
-
 ```go
 // saga_orchestrator.go — DB-backed state machine; advance one step per call
 var steps = []string{"charge_payment", "reserve_stock", "book_shipping"}
@@ -163,7 +145,7 @@ finished.
    alt="Forward path: charge_payment then reserve_stock then book_shipping, which fails. On failure the saga compensates in reverse: release_stock then refund_payment, only the steps that completed, newest first"
    caption="Figure D.2: On failure, run each completed step's inverse, newest first" %}
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 static final Map<String,String> COMPENSATIONS = Map.of(   // inverse per step
@@ -237,28 +219,6 @@ async def compensate(saga_id: str):
         for step in reversed(STEPS[: s.step_index]):
             await invoke(COMPENSATIONS[step], s.context)   # semantic inverse
         s.status = "COMPENSATED"
-```
-
-```cpp
-// main.cpp (excerpt): COMPENSATING undoes the completed steps, newest first
-if (status == "COMPENSATING") {
-  for (int i : cndp::saga::compensation_order(progress.step_index)) {  // n-1 .. 0
-    auto& step = g_steps[i];             // charge_payment -> refund_payment, ...
-    if (!logStep(db.conn, sagaId, step.compensationName, "compensate",
-                 step.compensate(context))) { abandon(); return; }
-  }
-  sm.process_event(cndp::saga::Compensated{});
-  setState(db.conn, sagaId, cndp::saga::status_of(sm), progress.step_index, nullptr);
-  exec(db.conn, "COMMIT");                  // one transaction for the unwind
-}
-
-// A forward step that throws is logged, then StepFailed moves the saga
-// from RUNNING to COMPENSATING; the next advance() runs the block.
-catch (const std::exception& e) {
-  logStep(db.conn, sagaId, step.name, "failed", failResult);
-  sm.process_event(cndp::saga::StepFailed{});
-  setState(db.conn, sagaId, cndp::saga::status_of(sm), progress.step_index, nullptr);
-}
 ```
 
 ```go

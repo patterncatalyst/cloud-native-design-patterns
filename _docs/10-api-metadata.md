@@ -64,7 +64,7 @@ service team reaches for: **tagging an asset** (mark a field as PII so governanc
 knows about it) and **querying lineage** (find out who depends on a topic before
 changing its schema). Both are simple HTTP calls from any language:
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // MetadataClient.java — tag an asset and query lineage via OpenMetadata REST API
@@ -151,29 +151,6 @@ async def lineage(topic_fqn: str) -> dict:
         r = await client.get(f"{CATALOG}/lineage/topic/name/{topic_fqn}")
         return r.json()                                # upstream + downstream graph
 ```
-
-{% raw %}
-```cpp
-// metadata_client.h — tag an asset and query lineage via OpenMetadata REST API
-#include <cpr/cpr.h>
-
-inline void tag_as_pii(std::string_view table_id, std::string_view column) {
-  auto url = fmt::format("http://openmetadata.svc/api/v1/tables/{}", table_id);
-  auto patch = fmt::format(
-      R"([{{"op":"add","path":"/columns/{}/tags/-","value":{{"tagFQN":"PII.Sensitive"}}}}])",
-      column);
-  cpr::Patch(cpr::Url{url},
-             cpr::Header{{"Content-Type", "application/json-patch+json"}},
-             cpr::Body{patch});
-}
-
-inline std::string lineage(std::string_view topic_fqn) {
-  auto url = fmt::format(
-      "http://openmetadata.svc/api/v1/lineage/topic/name/{}", topic_fqn);
-  return cpr::Get(cpr::Url{url}).text;                 // upstream + downstream graph
-}
-```
-{% endraw %}
 
 {% raw %}
 ```go

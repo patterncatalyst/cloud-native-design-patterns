@@ -83,7 +83,7 @@ signal* rather than later is what makes it early enough to matter. The tabs are 
 `examples/21-graceful-shutdown`: a 5-second `DRAIN_DELAY_SECONDS` and a 20-second drain
 bound, which together fit the 30-second grace period.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // DrainLifecycle.java (excerpt), examples/21-graceful-shutdown/spring-boot
@@ -185,31 +185,6 @@ app = FastAPI(lifespan=lifespan)
 @app.get("/readyz")
 async def readyz(): return JSONResponse({}, 503 if shutting_down else 200)
 # run: uvicorn main:app --timeout-graceful-shutdown 20   # bounds the HTTP drain
-```
-
-```cpp
-// order-service (excerpt), examples/21-graceful-shutdown/cpp: one SIGTERM drives the drain
-std::atomic<bool> g_shutting_down{false};     // /readyz answers 503 once it is set
-std::atomic<int>  g_in_flight{0};             // RAII InFlightGuard: one per request
-extern "C" void sigterm_handler(int) {        // async-signal-safe: one atomic store
-  g_shutting_down.store(true, std::memory_order_release);
-}
-void shutdown_watcher() {                     // outside signal context
-  while (!g_shutting_down.load(std::memory_order_acquire))
-    std::this_thread::sleep_for(50ms);        // (also returns on g_watcher_stop)
-  const int delay = std::atoi(env("DRAIN_DELAY_SECONDS", "5"));
-  std::this_thread::sleep_for(std::chrono::seconds(delay));    // endpoints update
-  const auto deadline = std::chrono::steady_clock::now() + 20s; // bounded in-flight wait
-  while (g_in_flight.load() > 0 && std::chrono::steady_clock::now() < deadline)
-    std::this_thread::sleep_for(100ms);
-  app().quit();                               // stop the listeners: run() returns
-}
-int main() {
-  app().registerBeginningAdvice([] { std::signal(SIGTERM, sigterm_handler); });  // after init
-  std::thread watcher(shutdown_watcher);      // ... handlers, addListener("0.0.0.0", 8080)
-  app().run();  g_watcher_stop.store(true);  watcher.join();
-  g_pool.reset();                             // close the database connections; exit 0
-}
 ```
 
 ```go

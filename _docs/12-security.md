@@ -64,7 +64,7 @@ signature. The sidecar already did, and re-doing it duplicates trust and drifts.
    alt="Clients reach a Kubernetes pod whose app container holds business logic only (no TLS, auth, rate-limit, or audit code), talking over localhost to an Envoy/OPA sidecar that terminates mTLS, validates JWTs, rate-limits, audits, enforces policy, and emits metrics and traces before egress. The app trusts the sidecar's headers."
    caption="Figure 12.2: Security concerns move out of the app and into an Envoy/OPA sidecar in the same pod" %}
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // Istio sidecar already did mTLS + JWT validation. Trust its headers;
@@ -124,23 +124,6 @@ async def trust_sidecar(request: Request, call_next):
     return await call_next(request)                     # do NOT re-validate the signature
 ```
 
-```cpp
-// Drogon filter: trust the sidecar's headers; reject requests lacking the cert.
-class TrustSidecar : public drogon::HttpFilter<TrustSidecar> {
- public:
-  void doFilter(const HttpRequestPtr& req, FilterCallback&& fail,
-                FilterChainCallback&& next) override {
-    auto spiffe = req->getHeader("x-forwarded-client-cert");  // sidecar-set, post-mTLS
-    if (spiffe.empty()) {                                     // no identity → deny
-      auto r = HttpResponse::newHttpResponse();
-      r->setStatusCode(k403Forbidden); fail(r); return;
-    }
-    auto subject = req->getHeader("x-jwt-claim-sub");         // claims, pre-validated
-    next();                                                   // never re-validate sig
-  }
-};
-```
-
 ```go
 // trustSidecar — trust the headers the Istio sidecar sets after mTLS; never re-validate
 func trustSidecar(next http.Handler) http.Handler {
@@ -180,7 +163,7 @@ reach the resource directly; the storage system validates the token, permits exa
 the named operation, and rejects everything else. No long-lived credential ever lands
 on the client, and your service is out of the data path:
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // ValetKeyService.java (excerpt), examples/12-security/spring-boot: HMAC-SHA256 valet key
@@ -280,31 +263,6 @@ def _verify_valet(resource: str, operation: str, expires: int, token: str) -> bo
 async def mint_key(resource: str, operation: str = "GET"):
     return _mint_valet(resource, operation)
 # GET /verify-valet answers 403 for an expired or tampered key
-```
-
-```cpp
-// valet.hpp (excerpt), examples/12-security/cpp: the valet key is an HS256 JWT (jwt-cpp)
-inline Minted mint(const std::string& secret, const std::string& resource,
-                   const std::string& operation,
-                   std::chrono::seconds ttl = std::chrono::minutes(5)) {   // time-bound
-    const auto now = std::chrono::system_clock::now();
-    const auto exp = std::chrono::time_point_cast<std::chrono::seconds>(now + ttl);
-    auto token = jwt::create()
-                     .set_type("JWT")
-                     .set_issuer(kIssuer)                         // "order-service"
-                     .set_issued_at(now)
-                     .set_expires_at(exp)
-                     .set_payload_claim("res", jwt::claim(resource))   // one object
-                     .set_payload_claim("op", jwt::claim(operation))   // one operation
-                     .sign(jwt::algorithm::hs256{secret});
-    return {std::move(token), exp.time_since_epoch().count()};
-}
-// verify(): HS256 pinned ("none" and RS256 never reach the verifier), then iss, res, op
-const auto decoded = jwt::decode(token);
-if (decoded.get_algorithm() != "HS256") return false;
-jwt::verify().allow_algorithm(jwt::algorithm::hs256{secret}).with_issuer(kIssuer)
-    .with_claim("res", jwt::claim(resource)).with_claim("op", jwt::claim(operation))
-    .verify(decoded);                                  // signature + exp; throws on failure
 ```
 
 ```go
@@ -420,7 +378,7 @@ own bounded pool and the storm is contained to that tenant.
 The implementation is a bounded resource per partition: a per-tenant connection pool,
 a per-call thread group, or a semaphore that caps concurrency:
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // examples/12-security/spring-boot/order-service: BulkheadService.java, OrderController.java (excerpts)
@@ -510,29 +468,6 @@ async def create_order(body: OrderIn, request: Request):
         ...
 ```
 
-```cpp
-// examples/12-security/cpp/order-service/src/main.cpp (excerpts): one lock-free counter per tenant
-struct TenantBulkhead {
-    static constexpr int CAPACITY = 5;                        // 5 concurrent per tenant
-    std::atomic<int> active{0};
-    bool try_acquire() {
-        int current = active.load();
-        while (current < CAPACITY) {
-            if (active.compare_exchange_weak(current, current + 1)) return true;
-        }
-        return false;                                         // full: refuse, don't queue
-    }
-    void release() { active.fetch_sub(1); }
-};
-
-// POST /orders (a coroutine handler): A's storm can't drain B's capacity
-auto& bulkhead = bulkhead_manager.get_or_create(tenant);     // map + mutex, one per tenant
-if (!bulkhead.try_acquire()) {
-    co_return reply(k429TooManyRequests, detail("tenant bulkhead full"));
-}
-BulkheadPermit permit{bulkhead};   // released when the handler finishes, however it finishes
-```
-
 ```go
 // examples/12-security/go/cmd/server/main.go (excerpts)
 // One golang.org/x/sync semaphore per tenant: 5 permits; TryAcquire refuses the sixth at once.
@@ -583,7 +518,7 @@ so PII never crosses Kafka's wire or sits in its retention, and because the toke
 expire and the store can revoke it, access stays time-bound and auditable. This is the
 security-angled cousin of the large-payload handling in the failure-modes appendix:
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // claim-check sketch: store is any encrypted object store; the ticket: Example 12's valet key
@@ -674,32 +609,6 @@ async for msg in consumer:
     body = await store.get(claim["uri"], token=claim["token"])   # the store checks the ticket
     await handle(body)                                      # PII never touched the topic
     await consumer.commit()                                 # after the side effect
-```
-
-```cpp
-{% raw %}
-// claim-check sketch: store is any encrypted object store; the ticket: Example 12's valet key
-void publish_with_claim(const std::string& order_id, const std::string& body) {
-  const auto key = "payloads/" + order_id;
-  store_.put(key, body, /*encrypt=*/true);                     // 1. store: encrypted, ACL'd
-  auto ticket = cndp::valet::mint(VALET_SECRET, key, "GET", std::chrono::minutes(15));
-  auto claim = nlohmann::json{{"order_id", order_id},
-                              {"uri", "https://objects.internal/" + key},
-                              {"token", ticket.token}, {"expires", ticket.expires}}.dump();
-  producer_->produce("order.documents", RdKafka::Topic::PARTITION_UA,
-                     RdKafka::Producer::RK_MSG_COPY, claim.data(), claim.size(),
-                     order_id.data(), order_id.size(), 0, nullptr);   // 2. claim only
-}
-// Consumer: consume the claim, fetch the payload, then handle
-std::unique_ptr<RdKafka::Message> msg(consumer_->consume(100));
-if (msg->err() == RdKafka::ERR_NO_ERROR) {
-  auto claim = nlohmann::json::parse(payload_of(*msg));
-  auto body = store_.get(claim["uri"].get<std::string>(),
-                         claim["token"].get<std::string>());     // the store checks the ticket
-  handle(body);                                                // PII never touched the topic
-  consumer_->commitSync(msg.get());                            // after handle
-}
-{% endraw %}
 ```
 
 ```go
