@@ -3102,7 +3102,7 @@ p. 182
 >
 > Highlights: Microsoft.AspNetCore.OpenApi and SignalR are part of ASP.NET Core 10; Confluent.Kafka 2.16.0 is the Kafka client for every producer and consumer, chosen because it keeps the Kafka semantics visible (MassTransit was dropped: it hides those semantics and moved to a commercial license in version 9); Streamiz.Kafka.Net 1.8.2 is the Kafka Streams model in .NET, so windowed aggregations need no Flink cluster; Temporalio pairs with the Temporal Server for durable workflows; Stateless covers the lightweight state-machine slot; NRules covers rules; YARP and Wolverine appear where they fit.
 >
-> The running examples pin every package exactly on .NET 10.0.12: OpenTelemetry 1.19.1, EF Core 10.0.12 with Npgsql.EntityFrameworkCore.PostgreSQL 10.0.3, HybridCache 10.10.0, Grpc 2.84.0, StackExchange.Redis 3.4.0, HotChocolate 16.6.8, OpenFeature 2.14.1. Everything runs on plain Kubernetes; nothing requires a cloud-specific service.
+> The running examples pin every package exactly on .NET 10.0.16: OpenTelemetry 1.22.0, EF Core 10.0.16 with Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4, HybridCache 11.1.0, Grpc 2.85.0, StackExchange.Redis 3.6.0, HotChocolate 16.8.3, OpenFeature 2.14.2. Everything runs on plain Kubernetes; nothing requires a cloud-specific service.
 
 ## [208] APPENDIX J · TOOLKIT · The pinned cloud-native platform stack (sldId 463)
 
@@ -4296,7 +4296,7 @@ p. 257
 
 > C# is the language, .NET is the platform. C#, F# and VB.NET all compile to the same intermediate language; the platform is the CoreCLR runtime, the Base Class Library, the Roslyn compiler, NuGet and the dotnet CLI, cross-platform since .NET 5.
 >
-> A .csproj targets a platform version, net10.0, not a language version, because the platform version decides which APIs exist. The examples target .NET 10.0.12 with SDK 10.0.112, and the C# version follows from the SDK. Keeping the two words apart avoids design confusion: the runtime is language-agnostic.
+> A .csproj targets a platform version (net10.0), and the platform version decides which APIs exist. The examples target .NET 10.0.16 with SDK 10.0.116, and the C# version follows from the SDK. Keeping the two words apart avoids design confusion: the runtime is language-agnostic.
 
 ## [289] APPENDIX P · COMPILATION · CIL: what dotnet build produces (sldId 544)
 
@@ -4382,13 +4382,13 @@ Not in the image: SDK, MSBuild, Roslyn, NuGet, source code, obj/ and bin/ interm
 
 UBI images are freely redistributable, based on RHEL 9, and run on any Kubernetes cluster. Red Hat publishes no UBI 10 .NET image, so .NET stays on UBI 9 while the other languages use UBI 10. They contain the same .NET runtime bits as Microsoft’s images — the difference is the base OS layer.
 
-ubi9/dotnet-100:9.8-1791421718 (SDK, build only) → ubi9/dotnet-100-aspnet:9.8-1791363520 (runtime, ships), both from registry.access.redhat.com.
+ubi9/dotnet-100:9.9-1798065975 (SDK, build only) → ubi9/dotnet-100-aspnet:9.9-1798034142 (runtime, ships), both from registry.access.redhat.com.
 
 p. 263
 
 > What ships in the runtime image, layer by layer: the UBI 9 base (glibc, OpenSSL, CA certificates, tzdata, libicu), the ASP.NET Core runtime (libcoreclr.so, the JIT, the BCL and the ASP.NET shared framework), and your application's assemblies and configuration. The SDK, MSBuild, Roslyn, sources and test projects are not in it.
 >
-> The examples pin ubi9/dotnet-100:9.8-1791421718 for the build and ubi9/dotnet-100-aspnet:9.8-1791363520 for the runtime. They stay on UBI 9 because Red Hat publishes no UBI 10 .NET image; every other language in the deck builds on UBI 10. UBI images are freely redistributable, run on any Kubernetes cluster, and carry the same .NET runtime as Microsoft's images; the difference is the base OS layer.
+> The examples pin ubi9/dotnet-100:9.9-1798065975 for the build and ubi9/dotnet-100-aspnet:9.9-1798034142 for the runtime. They stay on UBI 9 because Red Hat publishes no UBI 10 .NET image; every other language in the deck builds on UBI 10. UBI images are freely redistributable, run on any Kubernetes cluster, and carry the same .NET runtime as Microsoft's images; the difference is the base OS layer.
 
 ## [295] APPENDIX P · LIFECYCLE · Container runtime lifecycle (sldId 550)
 

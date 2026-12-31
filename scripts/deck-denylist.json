@@ -227,5 +227,21 @@
   "id": "vendor-framework",
   "regex": "Cloud Adoption Framework|Well-Architected Framework|Azure Architecture Center|AWS Prescriptive Guidance",
   "why": "decision 7 (fix round A): cite vendor-neutral references (CNCF, NIST, OWASP, the books) instead of a cloud vendor's framework"
+ },
+ {
+  "id": "dotnet-stale-patch",
+  "regex": "(?<![\\d.])(?<!PostgreSQL )(?<!Npgsql )10\\.0\\.(?:[0-9]|1[0-5])\\b(?!\\.\\d)",
+  "files": [
+   "Designing-Cloud-Native-APIs-DotNet"
+  ],
+  "why": ".NET 10.0.16 runtime (S15); older 10.0.x runtime patches are stale (Npgsql 10.0.4 is exempt)"
+ },
+ {
+  "id": "dotnet-stale-image",
+  "regex": "dotnet-100(?:-aspnet)?:9\\.(?!9-1798(?:065975|034142)\\b)",
+  "files": [
+   "Designing-Cloud-Native-APIs-DotNet"
+  ],
+  "why": "ubi9/dotnet-100:9.9-1798065975 and -aspnet:9.9-1798034142 (S15)"
  }
 ]

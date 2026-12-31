@@ -1,0 +1,20 @@
+{
+ "ops": [
+  {"op": "replace", "scope": "notes", "sldIds": [462],
+   "find": "on .NET 10.0.12: OpenTelemetry 1.19.1, EF Core 10.0.12 with Npgsql.EntityFrameworkCore.PostgreSQL 10.0.3, HybridCache 10.10.0, Grpc 2.84.0, StackExchange.Redis 3.4.0, HotChocolate 16.6.8, OpenFeature 2.14.1.",
+   "repl": "on .NET 10.0.16: OpenTelemetry 1.22.0, EF Core 10.0.16 with Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4, HybridCache 11.1.0, Grpc 2.85.0, StackExchange.Redis 3.6.0, HotChocolate 16.8.3, OpenFeature 2.14.2.",
+   "expect": 1},
+  {"op": "replace", "scope": "notes", "sldIds": [543],
+   "find": "A .csproj targets a platform version, net10.0, not a language version, because the platform version decides which APIs exist. The examples target .NET 10.0.12 with SDK 10.0.112,",
+   "repl": "A .csproj targets a platform version (net10.0), and the platform version decides which APIs exist. The examples target .NET 10.0.16 with SDK 10.0.116,",
+   "expect": 1},
+  {"op": "replace", "scope": "both", "sldIds": [549],
+   "find": "ubi9/dotnet-100:9.8-1791421718",
+   "repl": "ubi9/dotnet-100:9.9-1798065975",
+   "expect": 2},
+  {"op": "replace", "scope": "both", "sldIds": [549],
+   "find": "ubi9/dotnet-100-aspnet:9.8-1791363520",
+   "repl": "ubi9/dotnet-100-aspnet:9.9-1798034142",
+   "expect": 2}
+ ]
+}

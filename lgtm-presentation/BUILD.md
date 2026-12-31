@@ -14,7 +14,7 @@ policy decks and their Markdown and Word companions sit beside them.
 | `Designing-Cloud-Native-APIs-Python.pptx` | Python 3.14 · FastAPI, aiokafka, faust-streaming | 282 |
 | `Designing-Cloud-Native-APIs-Spring.pptx` | Spring Boot 4.2.1 · Java 25 | 286 |
 | `Designing-Cloud-Native-APIs-Quarkus.pptx` | Quarkus 3.40.2.1 · Java 25 | 282 |
-| `Designing-Cloud-Native-APIs-DotNet.pptx` | .NET 10.0.12 · C# 14 (extra Appendices J, P, Q) | 313 |
+| `Designing-Cloud-Native-APIs-DotNet.pptx` | .NET 10.0.16 · C# 14 (extra Appendices J, P, Q) | 313 |
 | `Designing-Cloud-Native-APIs-Go.pptx` | Go 1.27.2 | 282 |
 | `K8s-Environment-Access-Policies.pptx` | Kubernetes environment access policies | 18 |
 | `Network-Policy-Process-Advisory.pptx` | Network policy process advisory | 20 |
@@ -74,7 +74,7 @@ positional language unnoticed.
 The decks name the same versions as the site and `examples/`:
 
 - Languages and frameworks: Python 3.14 (FastAPI 0.143.0, aiokafka 0.14.0, faust-streaming
-  0.15.3), Spring Boot 4.2.1 with Jackson 3, Quarkus 3.40.2.1, Java 25, .NET 10.0.12 with
+  0.15.3), Spring Boot 4.2.1 with Jackson 3, Quarkus 3.40.2.1, Java 25, .NET 10.0.16 with
   Confluent.Kafka 2.16.0 and Streamiz 1.8.2, Go 1.27.2 (franz-go 1.22.1, pgx 5.11.0,
   golang-jwt 5.3.1, goka 1.1.17).
 - Platform: Kafka 4.3.1, Postgres 18, Redis 8.10.2 (AGPLv3 option), Debezium 3.7.0.Final,
@@ -136,3 +136,9 @@ with a colon.
 Framework 7.1.1 and OpenTelemetry Java agent 2.34.0, removes an em dash from the modular monolith
 notes and drops that paragraph's opening kicker. `Spring.fix14` states that Spring Modulith 2.2
 targets Spring Boot 4.2 in the same notes.
+
+`DotNet.fix13` (S15-3) refreshes the .NET pins in the speaker notes and slide text: runtime
+10.0.16 with SDK 10.0.116, the `ubi9/dotnet-100` 9.9-1798065975 and `-aspnet` 9.9-1798034142
+tags, and the NuGet versions listed on the toolkit slide. It also rewrites the platform-versus-language
+notes sentence without its "X, not Y" kicker. `scripts/deck-denylist.json` now flags older 10.0.x
+runtime patches and older dotnet-100 image tags in the .NET text copy.
