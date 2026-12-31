@@ -78,7 +78,7 @@ infrastructure it needs. All containers use the `cndp-` prefix.
   UBI9 (.NET); infrastructure services use upstream images.
 - **Per-language README**: Each language directory has its own README with framework details,
   implementation notes, and local development instructions.
-- **Five language stacks**: Spring Boot 4.1.1, Quarkus 3.40.2.1 LTS, .NET 10.0.12, Python 3.14 (FastAPI 0.143, faust-streaming 0.15.3) and Go 1.27.2 (`net/http`, goka, gqlgen, golang-jwt, gopher-lua, franz-go, pgx); all share the same API contract and `verify.sh`.
+- **Five language stacks**: Spring Boot 4.2.1, Quarkus 3.40.2.1 LTS, .NET 10.0.12, Python 3.14 (FastAPI 0.143, faust-streaming 0.15.3) and Go 1.27.2 (`net/http`, goka, gqlgen, golang-jwt, gopher-lua, franz-go, pgx); all share the same API contract and `verify.sh`.
 - **Build files**: each service builds from a `Containerfile` (`Containerfile.<svc>` for
   .NET); compose references it with `build.dockerfile: Containerfile`.
 - **Host ports**: Prometheus-compatible metrics (Mimir) are on host port 19090, because

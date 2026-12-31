@@ -4,9 +4,9 @@ Three security patterns — sidecar trust (mTLS header check), valet key (HMAC-s
 
 ## Framework & libraries
 
-- **Framework**: Spring Boot 4.1.1, Java 25 (Web)
+- **Framework**: Spring Boot 4.2.1, Java 25 (Web)
 - **Libraries**: spring-boot-starter-webmvc, resilience4j-spring-boot4 2.4.0 for the bulkhead (no Spring Security: the sidecar-trust and valet-key patterns are written in the service)
-- **Container base**: `ubi10/openjdk-25-runtime:1.24-15` (UID 185)
+- **Container base**: `ubi10/openjdk-25-runtime:1.24-47` (UID 185)
 
 ## Run
 

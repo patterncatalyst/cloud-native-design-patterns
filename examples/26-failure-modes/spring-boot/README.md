@@ -4,9 +4,9 @@ Circuit breaker, retry with backoff, timeout, and fallback — edge-service call
 
 ## Framework & libraries
 
-- **Framework**: Spring Boot 4.1.1, Java 25 (Web)
+- **Framework**: Spring Boot 4.2.1, Java 25 (Web)
 - **Libraries**: spring-boot-starter-webmvc, spring-boot-starter-restclient, resilience4j-spring-boot4 2.4.0, spring-boot-starter-aspectj
-- **Container base**: `ubi10/openjdk-25-runtime:1.24-15` (UID 185)
+- **Container base**: `ubi10/openjdk-25-runtime:1.24-47` (UID 185)
 
 ## Run
 

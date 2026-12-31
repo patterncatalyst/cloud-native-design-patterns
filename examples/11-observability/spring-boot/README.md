@@ -4,9 +4,9 @@ Distributed tracing, structured logging, and metrics across REST + gRPC + Kafka 
 
 ## Framework & libraries
 
-- **Framework**: Spring Boot 4.1.1, Java 25 (Web, gRPC, Kafka)
-- **Libraries**: spring-boot-starter-webmvc, spring-boot-starter-kafka (Spring Kafka 4), spring-boot-starter-grpc-server (inventory) and spring-boot-starter-grpc-client (callers), Spring gRPC 1.1.1, OpenTelemetry API (agent supplies the SDK)
-- **Container base**: `ubi10/openjdk-25-runtime:1.24-15` (UID 185)
+- **Framework**: Spring Boot 4.2.1, Java 25 (Web, gRPC, Kafka)
+- **Libraries**: spring-boot-starter-webmvc, spring-boot-starter-kafka (Spring Kafka 4), spring-boot-starter-grpc-server (inventory) and spring-boot-starter-grpc-client (callers), Spring gRPC 1.1.2, OpenTelemetry API (agent supplies the SDK)
+- **Container base**: `ubi10/openjdk-25-runtime:1.24-47` (UID 185)
 
 ## Run
 
@@ -30,7 +30,7 @@ cd .. && bash verify.sh
 
 ## Implementation notes
 
-The OpenTelemetry Java agent (2.32.0) is attached with `JAVA_TOOL_OPTIONS=-javaagent:/deployments/opentelemetry-javaagent.jar`. The Containerfile downloads the jar from Maven Central and checks it against a pinned SHA-256. The agent instruments Spring MVC, gRPC, JDBC and the Kafka clients, propagates W3C trace context across REST, gRPC and Kafka, and writes `trace_id` and `span_id` into the logback MDC. The services use only the OpenTelemetry API (`GlobalOpenTelemetry`) for the custom counters. The agent is used instead of the OpenTelemetry Spring Boot starter because one jar gives zero-code instrumentation of HTTP, gRPC, JDBC and Kafka, identical across services, plus `trace_id` injection into the MDC.
+The OpenTelemetry Java agent (2.34.0) is attached with `JAVA_TOOL_OPTIONS=-javaagent:/deployments/opentelemetry-javaagent.jar`. The Containerfile downloads the jar from Maven Central and checks it against a pinned SHA-256. The agent instruments Spring MVC, gRPC, JDBC and the Kafka clients, propagates W3C trace context across REST, gRPC and Kafka, and writes `trace_id` and `span_id` into the logback MDC. The services use only the OpenTelemetry API (`GlobalOpenTelemetry`) for the custom counters. The agent is used instead of the OpenTelemetry Spring Boot starter because one jar gives zero-code instrumentation of HTTP, gRPC, JDBC and Kafka, identical across services, plus `trace_id` injection into the MDC.
 
 The gRPC contract lives in `proto/` next to the services. The poms set the protobuf-maven-plugin `protoSourceRoot` to `${project.basedir}/../proto`, so `mvn package` works from a service directory with no copy into `src/main/proto`. Containerfiles copy `proto/` beside the service sources for the same reason.
 

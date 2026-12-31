@@ -4,9 +4,9 @@ Hexagonal (ports-and-adapters) architecture — domain logic isolated from infra
 
 ## Framework & libraries
 
-- **Framework**: Spring Boot 4.1.1, Java 25 (Web, JDBC)
+- **Framework**: Spring Boot 4.2.1, Java 25 (Web, JDBC)
 - **Libraries**: spring-boot-starter-webmvc, spring-boot-starter-jdbc
-- **Container base**: `ubi10/openjdk-25-runtime:1.24-15` (UID 185)
+- **Container base**: `ubi10/openjdk-25-runtime:1.24-47` (UID 185)
 
 ## Run
 

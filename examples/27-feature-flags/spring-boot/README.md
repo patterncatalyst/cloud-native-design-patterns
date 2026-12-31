@@ -4,9 +4,9 @@ OpenFeature SDK with flagd provider — runtime feature toggles without redeploy
 
 ## Framework & libraries
 
-- **Framework**: Spring Boot 4.1.1, Java 25 (Web)
+- **Framework**: Spring Boot 4.2.1, Java 25 (Web)
 - **Libraries**: spring-boot-starter-webmvc, OpenFeature Java SDK, flagd provider
-- **Container base**: `ubi10/openjdk-25-runtime:1.24-15` (UID 185)
+- **Container base**: `ubi10/openjdk-25-runtime:1.24-47` (UID 185)
 
 ## Run
 
