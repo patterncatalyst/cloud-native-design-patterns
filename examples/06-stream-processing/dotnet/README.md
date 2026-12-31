@@ -5,7 +5,7 @@ Kafka Streams-style topology on Streamiz: tumbling-window revenue per merchant.
 ## Framework & libraries
 
 - **Framework**: ASP.NET Core (.NET 10.0.16) order service; console host for the processor
-- **Libraries**: Confluent.Kafka 2.16.0 (order service), Streamiz.Kafka.Net 1.8.2 (processor), OTel 1.19
+- **Libraries**: Confluent.Kafka 2.16.0 (order service), Streamiz.Kafka.Net 1.8.2 (processor), OTel 1.22
 - **Container base**: registry.access.redhat.com/ubi9/dotnet-100-aspnet:9.9-1798034142 (runtime), built with ubi9/dotnet-100:9.9-1798065975; runs as UID 1001
 
 ## Run

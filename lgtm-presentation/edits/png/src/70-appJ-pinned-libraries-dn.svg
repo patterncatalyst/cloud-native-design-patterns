@@ -10,7 +10,7 @@
 <line x1="40" y1="150" x2="1690" y2="150" stroke="#151515" stroke-width="1.5"/>
 <rect x="40" y="154" width="1650" height="30" fill="#f4f4f4"/>
 <text x="46" y="174" font-size="13.5" font-style="italic" fill="#5a5a5a">Runtime</text>
-<text x="206" y="174" font-size="13.5" font-weight="700" fill="#151515">.NET 10 (10.0.12)</text>
+<text x="206" y="174" font-size="13.5" font-weight="700" fill="#151515">.NET 10 (10.0.16)</text>
 <text x="506" y="174" font-size="13.5" fill="#242424">LTS through Nov 2028; cross-platform</text>
 <text x="1006" y="174" font-size="13.5" font-weight="700" fill="#0066CC">MIT</text>
 <text x="1136" y="174" font-size="13.5" fill="#242424">(built in)</text>

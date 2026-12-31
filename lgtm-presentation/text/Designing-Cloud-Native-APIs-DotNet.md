@@ -3102,7 +3102,7 @@ p. 182
 >
 > Highlights: Microsoft.AspNetCore.OpenApi and SignalR are part of ASP.NET Core 10; Confluent.Kafka 2.16.0 is the Kafka client for every producer and consumer, chosen because it keeps the Kafka semantics visible (MassTransit was dropped: it hides those semantics and moved to a commercial license in version 9); Streamiz.Kafka.Net 1.8.2 is the Kafka Streams model in .NET, so windowed aggregations need no Flink cluster; Temporalio pairs with the Temporal Server for durable workflows; Stateless covers the lightweight state-machine slot; NRules covers rules; YARP and Wolverine appear where they fit.
 >
-> The running examples pin every package exactly on .NET 10.0.16: OpenTelemetry 1.22.0, EF Core 10.0.16 with Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4, HybridCache 11.1.0, Grpc 2.85.0, StackExchange.Redis 3.6.0, HotChocolate 16.8.3, OpenFeature 2.14.2. Everything runs on plain Kubernetes; nothing requires a cloud-specific service.
+> The running examples pin every package exactly on .NET 10.0.16: OpenTelemetry 1.22.0, EF Core 10.0.16 with Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4, HybridCache 10.11.1, Grpc 2.85.0, StackExchange.Redis 3.6.0, HotChocolate 16.8.3, OpenFeature 2.14.2. Everything runs on plain Kubernetes; nothing requires a cloud-specific service.
 
 ## [208] APPENDIX J · TOOLKIT · The pinned cloud-native platform stack (sldId 463)
 
@@ -4296,7 +4296,7 @@ p. 257
 
 > C# is the language, .NET is the platform. C#, F# and VB.NET all compile to the same intermediate language; the platform is the CoreCLR runtime, the Base Class Library, the Roslyn compiler, NuGet and the dotnet CLI, cross-platform since .NET 5.
 >
-> A .csproj targets a platform version (net10.0), and the platform version decides which APIs exist. The examples target .NET 10.0.16 with SDK 10.0.116, and the C# version follows from the SDK. Keeping the two words apart avoids design confusion: the runtime is language-agnostic.
+> A .csproj targets a platform version (net10.0), which decides which APIs exist; the C# version follows from the SDK. The examples target .NET 10.0.16 with SDK 10.0.116. Keeping the two words apart avoids design confusion: the runtime is language-agnostic.
 
 ## [289] APPENDIX P · COMPILATION · CIL: what dotnet build produces (sldId 544)
 

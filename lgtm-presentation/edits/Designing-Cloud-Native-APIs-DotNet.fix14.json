@@ -1,0 +1,18 @@
+{
+ "ops": [
+  {"op": "replace_picture", "sldId": 462, "shape_id": 2282,
+   "png": "lgtm-presentation/edits/png/70-appJ-pinned-libraries-dn.png"},
+  {"op": "replace", "scope": "notes", "sldIds": [462],
+   "find": "HybridCache 11.1.0, Grpc 2.85.0",
+   "repl": "HybridCache 10.11.1, Grpc 2.85.0",
+   "expect": 1},
+  {"op": "replace", "scope": "notes", "sldIds": [543],
+   "find": "A .csproj targets a platform version (net10.0), and the platform version decides which APIs exist. The examples target",
+   "repl": "A .csproj targets a platform version (net10.0), which decides which APIs exist; the C# version follows from the SDK. The examples target",
+   "expect": 1},
+  {"op": "replace", "scope": "notes", "sldIds": [543],
+   "find": "with SDK 10.0.116, and the C# version follows from the SDK. Keeping",
+   "repl": "with SDK 10.0.116. Keeping",
+   "expect": 1}
+ ]
+}

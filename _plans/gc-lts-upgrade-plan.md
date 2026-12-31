@@ -32,11 +32,12 @@ and F5 (full matrix re-run) for the three stacks.
 | Confluent.Kafka / Streamiz | 2.16.0 / 1.8.2 | unchanged | | NuGet |
 | Grpc.AspNetCore / ClientFactory / Tools | 2.84.0 | **2.85.0 / 2.85.0 / 2.86.0** | | NuGet |
 | Google.Protobuf | 3.36.2 | **3.37.1** | | NuGet |
-| M.E.Http.Resilience / Caching.Hybrid | 10.10.0 | **11.1.0** (targets net10, deps 10.0.16) | | NuGet nuspec |
+| M.E.Http.Resilience | 10.10.0 | **11.1.0** (net10.0 closure stays in the 10.0 band) | | NuGet nuspec |
+| Caching.Hybrid | 10.10.0 | **10.11.1** (HOLD on 10.x; 11.1.0's net10.0 group pulls Microsoft.Extensions.* 11.0.1, the .NET 11 STS band) | newest 10.x; net10.0 deps are 10.0.13 | NuGet nuspec |
 | Polly.Extensions / RateLimiting | 8.8.0 | **8.9.1** | | NuGet |
 | OpenTelemetry .NET (Hosting / OTLP / AspNetCore) | 1.19.1 / 1.19.1 / 1.19.0 | **1.22.0** | | NuGet |
-| EF Core + runtime-band packages | 10.0.12 | **10.0.16** (HOLD on 10.0; EF Core 11 is net11-only) | | NuGet nuspec |
-| Npgsql EF / Npgsql.OpenTelemetry | 10.0.3 | **10.0.4** (HOLD; 11 needs EF Core 11) | | NuGet |
+| EF Core + runtime-band packages | 10.0.12 | **10.0.16** (HOLD: runtime-band Microsoft.* packages stay on 10.0.16 because 11.x is the .NET 11 STS band; EF Core 11 is net11-only) | | NuGet nuspec |
+| Npgsql EF / Npgsql.OpenTelemetry | 10.0.3 | **10.0.4** (HOLD: Npgsql 11 needs EF Core 11) | | NuGet |
 | StackExchange.Redis | 3.4.0 | **3.6.0** | | NuGet |
 | HotChocolate.AspNetCore | 16.6.8 | **16.8.3** | | NuGet |
 | OpenFeature / Flagd (.NET) | 2.14.1 / 0.5.0 | **2.14.2** / 0.5.0 | | NuGet |
@@ -103,8 +104,8 @@ Pins are re-checked at each branch start. Each slice: branch, PR, `site` + `cont
 2. **Boot 4.2 removals/renames**: RestTemplate deprecated, `server.forward-headers-strategy` renamed, pathmatch config deprecated (none found in use; compile with `-Xlint:deprecation` first).
 3. **Kafka client 4.4.0 vs broker 4.3.1**: compatible; keep the RocksDB native-access flag from S3.
 4. **protoc/grpc codegen drift** (protobuf-java 4.36.2, grpc-java 1.84.1; .NET Grpc.Tools 2.86.0 vs Google.Protobuf 3.37.1).
-5. **.NET holds**: runtime band 10.0.16 (EF Core 11 net11-only), Npgsql 10.0.4, images on ubi9 (no ubi10 dotnet repo), Http.Resilience 11.1.0 safe on net10.
-6. **OTel .NET 1.19 → 1.22**: read changelogs for option renames; confirm S9 OTLP settings.
+5. **.NET holds**: runtime band 10.0.16 (EF Core 11 net11-only), Npgsql 10.0.4, images on ubi9 (no ubi10 dotnet repo), Http.Resilience 11.1.0 safe on net10, Caching.Hybrid 10.11.1 (11.x pulls the 11.0 band). Accepted exception: OpenTelemetry.Api >= 1.21 depends on System.Diagnostics.DiagnosticSource 11.0.0 on net10.0 (upstream CHANGELOG 1.21.0), so OTel projects carry an app-local DiagnosticSource 11 over the 10.0.16 framework.
+6. **OTel .NET 1.19 → 1.22**: read changelogs for option renames; confirm S9 OTLP settings. 1.21+ brings DiagnosticSource 11.0.0 on net10.0 (accepted, see risk 5).
 7. **Quarkus 4.x** deferred to its first LTS.
 8. **xolstice hold** re-dated unless S15-2b passes.
 9. **CI cache**: two Maven key rotations (~0.45 GB transient each).
