@@ -45,7 +45,12 @@
  {
   "id": "quarkus-old",
   "regex": "\\bQuarkus 3\\.(?!40\\b)\\d+",
-  "why": "Quarkus 3.40.1 LTS (S2)"
+  "why": "Quarkus 3.40.2.1 LTS (S15)"
+ },
+ {
+  "id": "quarkus-stale-patch",
+  "regex": "\\b(Quarkus|platform) 3\\.40\\.1\\b",
+  "why": "Quarkus 3.40.2.1 LTS (S15); older 3.40 patches are stale"
  },
  {
   "id": "spring-boot-old",
