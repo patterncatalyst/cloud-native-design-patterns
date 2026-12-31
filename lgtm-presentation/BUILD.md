@@ -127,4 +127,7 @@ the brand. Each file is applied once, to its own deck, after that deck's earlier
 A later repair file per deck replaces the black-box picture again after the figure lost its closing
 clause: `Spring.fix12`, `DotNet.fix12`, `Quarkus.fix10`, `Python.fix10` and `Go.fix8`, all under `edits/`.
 
-`Quarkus.fix11` (S15-1) refreshes the Quarkus pin to 3.40.2.1 in the speaker notes and removes an em dash from the opening notes paragraph.
+`Quarkus.fix11` (S15-1) refreshes the Quarkus pin to 3.40.2.1 in the speaker notes, removes an
+em dash from the opening notes paragraph and drops its closing kicker. `Quarkus.fix12` sets the
+flagd provider to 0.15.1 in the slide 253 code and replaces the em dash in the slide 1 subtitle
+with a colon.

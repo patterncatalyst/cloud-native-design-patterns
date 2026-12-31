@@ -57,6 +57,8 @@ R2 (2026-12-31) moved the C++ edition to the sibling repo `patterncatalyst/cloud
 
 ## Target pins (verified 2026-10-09; re-check at the start of each branch)
 
+Superseded for Quarkus, Spring Boot and .NET by S15; see `_plans/gc-lts-upgrade-plan.md`.
+
 | Component | Version or image |
 |---|---|
 | Quarkus | 3.40.1 |

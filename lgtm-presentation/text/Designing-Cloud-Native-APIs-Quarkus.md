@@ -4,7 +4,7 @@ Source: Designing-Cloud-Native-APIs-Quarkus.pptx · 282 slides
 
 ## [001] CLOUD-NATIVE ARCHITECTURE · Designing Cloud-Native APIs (sldId 256)
 
-From principles to a running system on Kubernetes — communication, composition, data, events, and the platform that governs them.
+From principles to a running system on Kubernetes: communication, composition, data, events, and the platform that governs them.
 
 PatternCatalyst
 
@@ -3619,7 +3619,7 @@ p. 225
 [chip] java · Quarkus
 
 ```java
-// OpenFeature SDK 1.23.0 + flagd provider 0.14.2 (as examples/27-feature-flags)
+// OpenFeature SDK 1.23.0 + flagd provider 0.15.1 (as examples/27-feature-flags)
 // startup: register the provider once (flagd.host / flagd.port from config)
 void onStart(@Observes StartupEvent ev) {
   OpenFeatureAPI.getInstance().setProvider(new FlagdProvider(

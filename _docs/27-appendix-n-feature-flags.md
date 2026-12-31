@@ -106,7 +106,7 @@ public class CheckoutController {
 ```
 
 ```java
-// OpenFeature SDK 1.23.0 + flagd provider 0.14.2 (as examples/27-feature-flags)
+// OpenFeature SDK 1.23.0 + flagd provider 0.15.1 (as examples/27-feature-flags)
 // startup: register the provider once (flagd.host / flagd.port from config)
 void onStart(@Observes StartupEvent ev) {
   OpenFeatureAPI.getInstance().setProvider(new FlagdProvider(

@@ -19,9 +19,10 @@ The C++ edition moved to the sibling repo `patterncatalyst/cloud-native-design-p
 ## Current focus
 
 The 21 runnable examples exist in all five languages (09 and 28 have no language directories, 30 is
-.NET-only). **R2 (move C++ out, five-language edition) is done** (merged, PR #100, 2026-12-31); the plan,
-step table and decisions are in `_plans/r2-cpp-removal-plan.md`. **S15, the GC-language LTS
-upgrade, is in progress** per `_plans/gc-lts-upgrade-plan.md`; slice S15-1 (Quarkus 3.40.2.1) comes first. The earlier staged modernization (runtime, versions,
+.NET-only). **R2 (move C++ out, five-language edition) is done** (merged, PR #100,
+2026-12-31); the plan, step table and decisions are in `_plans/r2-cpp-removal-plan.md`. **S15, the
+GC-language LTS upgrade, is in progress** per `_plans/gc-lts-upgrade-plan.md`; slice S15-1 (Quarkus
+3.40.2.1) comes first. The earlier staged modernization (runtime, versions,
 tests, CI) is tracked in `_plans/modernization-plan.md`: S0 to S14 are done (2026-10-15); its "Open
 follow-ups" table lists what is left. Read the plan before starting a step, and update its status table
 when a step lands. Examples are flipped to **verified** (footer in the chapter) only

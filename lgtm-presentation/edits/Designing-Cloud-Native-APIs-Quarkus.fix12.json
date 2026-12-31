@@ -1,0 +1,18 @@
+{
+ "ops": [
+  {
+   "op": "replace",
+   "scope": "slide",
+   "find": "flagd provider 0.14.2 (as examples/27-feature-flags)",
+   "repl": "flagd provider 0.15.1 (as examples/27-feature-flags)",
+   "expect": 1
+  },
+  {
+   "op": "replace",
+   "scope": "slide",
+   "find": "on Kubernetes \u2014 communication, composition",
+   "repl": "on Kubernetes: communication, composition",
+   "expect": 1
+  }
+ ]
+}
