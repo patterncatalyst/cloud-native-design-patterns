@@ -38,7 +38,7 @@ committed `.pptx` and `.docx` files with a small toolkit under `scripts/`:
 | `scripts/deck_edit.py` | applies an edit file to a deck in place (python-pptx and lxml): `replace`, `set_notes`, `set_code`, `set_text`, `clone_slide`, `replace_picture` and layout operations; slides are addressed by `sldId`; `--dry-run` prints the text diff |
 | `scripts/deck_render.sh` | soffice to PDF to PNG for selected slides; refuses to run without the brand fonts |
 | `scripts/deck_fit.py` | checks a render for text outside its frame, over the page number or logo, off the slide, or on top of other text |
-| `lgtm-presentation/edits/` | the committed edit files: `_shared.json` (replacements that match in all six language decks), `<deck>.json` (the rest of that deck's edits in apply order), `<deck>.fixN.json` (later repairs, each applied once) and `png/` with the replacement figures and their SVG sources in `png/src/` |
+| `lgtm-presentation/edits/` | the committed edit files: `_shared.json` (replacements that matched every language deck at the time), `<deck>.json` (the rest of that deck's edits in apply order), `<deck>.fixN.json` (later repairs, each applied once) and `png/` with the replacement figures and their SVG sources in `png/src/` |
 
 Rules for an edit:
 
@@ -111,10 +111,10 @@ The locked language stacks are listed in `CLAUDE.md`; the full pin table is in
 ## Recent repairs
 
 The five-language edition moved the C++ deck out of this book. Each language deck got one
-repair file that rewrites the six-language wording (the "all six languages" lines in
-Appendices O and R, the Newman and valet-key slides, and the timing line), replaces the
+repair file that rewrites the old language count (Appendices O and R, the Newman and
+valet-key slides, and the timing line), replaces the
 Appendix O black-box figure with the five-box version, and sets the title-slide author to
-the brand. The edit files are applied once, in this order, after the deck's earlier files.
+the brand. Each file is applied once, to its own deck, after that deck's earlier files.
 
 | Deck | Repair file |
 |------|-------------|

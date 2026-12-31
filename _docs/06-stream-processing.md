@@ -174,9 +174,7 @@ Every tab is the same topology: read `order.placed`, group by merchant, bucket i
 five-minute windows, fold each window into a running total, and write the result to
 a derived `revenue.by-merchant` stream. The JVM, .NET, Python and Go versions (Kafka Streams, Streamiz, faust-streaming, goka) get a
 changelog-backed store built in: kill the pod and the window state rebuilds by
-replaying the changelog topic. That store is fine while the state is bounded; once
-you need joins or state larger than a worker, that is the signal to move to a
-dedicated engine like Flink rather than hand-roll it.
+replaying the changelog topic.
 
 ## Delivery guarantees in stream processing
 

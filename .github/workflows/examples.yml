@@ -175,16 +175,14 @@ jobs:
   #     Tradeoff: any pom/go.sum change on main re-warms everything (Maven: 62 builds,
   #     Go: `go mod download` x31), which costs minutes of main-only CI time and never delays
   #     a pull request. Go keeps only the module cache; the build cache is not worth its bytes.
-  #   - BuildKit image layers (type=gha, mode=min): cache-from always, cache-to on main only.
-  #   - Sizing: Maven and Go were measured on main (`gh cache list --key`); the layer blobs
-  #     were measured earlier and Pages is an estimate. Steady state on main:
+  #   - Sizing: Maven and Go were measured on main (`gh cache list --key`); Pages is an
+  #     estimate. Steady state on main:
   #       Maven   1 shared union                 0.45 GB  (measured: 446 MB)
   #       Go      1 shared module cache          0.22 GB  (measured: 216 MB)
-  #       layers  blobs for the five languages   0.25 GB  (earlier measurement: 200 MB)
   #       Pages   bundler cache                  <= 0.05 GB  (estimate)
-  #       typical 0.45 + 0.22 + 0.25 + 0.05 = ~1.0 GB; bound ~1.5 GB.
-  #       Peak ~2 GB: a pom or go.sum change leaves the superseded entry in place until the
-  #       warm job deletes it, and layer blobs stay 7 days unused.
+  #       typical 0.45 + 0.22 + 0.05 = ~0.7 GB; bound ~1 GB.
+  #       Peak ~1.5 GB: a pom or go.sum change leaves the superseded Maven and Go entries in
+  #       place until the warm job deletes them.
   #     PR refs hold nothing.
   #   - Hygiene: .github/workflows/cache-cleanup.yml deletes the caches of a PR ref when the
   #     PR closes; CLAUDE.md ("CI cache budget") has the commands for inspecting and clearing.
@@ -421,7 +419,7 @@ jobs:
             if [ "$flavor" = openshift ]; then
               kver="$OCP_KUBE_VERSION"
               targets=("$dir/operators" "$dir/infra")
-              # Exactly the five languages that run on OpenShift Local none of them extra.
+              # Exactly the five languages that run on OpenShift Local, none of them extra.
               langs="$(for o in "$dir"/overlays/*/; do basename "$o"; done | sort | tr '\n' ' ')"
               [ "$langs" = "dotnet go python quarkus spring-boot " ] || { echo "::error::$dir/overlays must be dotnet go python quarkus spring-boot, found: $langs"; failed=1; }
               # Credentials and cluster access: no token or password handling the plan forbids, in code (comments excluded).

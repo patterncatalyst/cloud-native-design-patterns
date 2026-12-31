@@ -309,7 +309,7 @@ with ruleset("orders"):
 ```
 
 ```lua
--- orders_rules.lua  —  the SAME externalised DSL; Go loads it via gopher-lua.
+-- orders_rules.lua: the externalised ruleset domain experts edit (gopher-lua).
 -- Go has no native durable-rules-class engine, so it embeds Lua.
 function route(order, ctx)
   local dests = {}

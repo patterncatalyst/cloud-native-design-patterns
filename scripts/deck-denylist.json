@@ -160,7 +160,7 @@
   "why": "quay.io/debezium/connect:3.7.0.Final (S8)"
  },
  {
-  "id": "six-implementations",
+  "id": "stale-impl-count",
   "regex": "\\b(six|6) (implementations|backends)\\b",
   "flags": "i",
   "why": "five language implementations since the C++ edition moved out"

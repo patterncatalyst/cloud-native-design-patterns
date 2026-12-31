@@ -86,6 +86,7 @@ exclude:
   - scripts/
   - lgtm-presentation/
   - README.md
+  - CLAUDE.md
   - LICENSE
   - PRD.md
   - CONTRIBUTING.md

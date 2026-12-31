@@ -8,7 +8,7 @@ the *Designing Cloud-Native APIs* deck series; the decks themselves live in
 
 The systems-language edition, which covers C++, is the sibling book
 [Cloud-Native Design Patterns in C++ and Rust](https://github.com/patterncatalyst/cloud-native-design-patterns-systems),
-and covers the same patterns.
+and teaches the same patterns.
 
 **Live site:** <https://patterncatalyst.github.io/cloud-native-design-patterns/>
 
