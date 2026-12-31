@@ -17,13 +17,13 @@ Checks _docs/*.md, _parts/*.md, _example_pages/*.md and index.html:
   9. the stale-stack denylist (scripts/deck-denylist.json) over lgtm-presentation/text/*.md
  10. removed-stack: no name of the removed C++ stack (language, framework, library, tool)
      (scripts/removed-stack.json) anywhere in the reader-facing scan set, code fences
-     included; allow entries match by path glob + line regex, and an entry that
+     included; allow entries match by exact path + line regex, and an entry that
      suppresses nothing is an error
  11. fenced code info strings in _docs, _parts, _example_pages and examples/**/*.md
      come from a language-neutral allowed set
-
- 12. removed paths: no examples/*/cpp/ file, conanfile.py, conan.lock, CMakeLists.txt,
-     *.cpp, *.hpp or lgtm-presentation/*Cpp* file anywhere in the tree
+ 12. removed paths: no examples/*/cpp/ file, conanfile.py, conan.lock, conanfile.txt,
+     conandata.yml, CMakeLists.txt, CMake preset files, vcpkg.json, C/C++ source or header
+     files (.cpp .cc .cxx .hpp .hh .hxx .h) or lgtm-presentation/*Cpp* file anywhere in the tree
 
 Optional: --allow-podman, --fail-on-warn, --report (rule 10 and 11 hits are printed
 but do not fail), --self-test (rule 10/11 matchers against fixed strings).
@@ -46,7 +46,7 @@ SITE_GLOBS = ["_docs/*.md", "_parts/*.md", "_example_pages/*.md", "index.html"]
 
 # Liquid output tags that Jekyll legitimately uses in these files. Anything
 # else starting with `{{` is treated as an unguarded brace pair from code
-# (Go/C++ composite literals, JSON) that Liquid would try to evaluate.
+# (Go composite literals, JSON) that Liquid would try to evaluate.
 LIQUID_OK = re.compile(
     r"""\{\{-?\s*(?:
         (?:site|page|include|forloop|doc|part|part_docs|this_part|
@@ -318,7 +318,7 @@ PODMAN_SCAN_ROOTS = ["examples", "assets/diagrams", "scripts", "_plans", "_docs"
 PODMAN_SCAN_SUFFIXES = {
     ".md", ".html", ".yml", ".yaml", ".py", ".sh", ".svg", ".excalidraw", ".json",
     # source and config files under examples/ and scripts/
-    ".go", ".cs", ".java", ".cpp", ".h", ".hpp", ".rego", ".toml", ".properties", ".conf",
+    ".go", ".cs", ".java", ".rego", ".toml", ".properties", ".conf",
 }
 PODMAN_ROOT_FILES = ["_config.yml", "Gemfile"]
 
@@ -400,7 +400,7 @@ REMOVED_GLOBS = [
     "examples/**/*.go", "examples/**/*.sh", "examples/**/*.yaml", "examples/**/*.yml",
     "examples/**/*.properties", "examples/**/*.toml", "examples/**/Containerfile*",
     ".github/workflows/*.yml", "scripts/ci_changed_projects.py", "scripts/verify-matrix.sh",
-    "lgtm-presentation/text/*.md",
+    "lgtm-presentation/text/*.md", "_config.yml",
 ]
 # Rule 11: language-neutral fence info strings (empty string = bare fence).
 FENCE_LANGS = {
@@ -527,7 +527,9 @@ def check_fence_languages(rep: Report, report_only: bool) -> None:
                             f"(allowed: {', '.join(sorted(x for x in FENCE_LANGS if x))})")
 
 
-REMOVED_FILE_NAMES = {"conanfile.py", "conan.lock", "CMakeLists.txt"}
+REMOVED_FILE_NAMES = {"conanfile.py", "conan.lock", "CMakeLists.txt", "CMakePresets.json",
+                      "CMakeUserPresets.json", "conanfile.txt", "conandata.yml", "vcpkg.json"}
+REMOVED_SUFFIXES = (".cpp", ".cc", ".cxx", ".hpp", ".hh", ".hxx", ".h")
 
 
 def removed_path_reason(rp: str) -> str | None:
@@ -538,7 +540,7 @@ def removed_path_reason(rp: str) -> str | None:
         return "files under examples/*/cpp/"
     if name in REMOVED_FILE_NAMES:
         return name
-    if name.endswith((".cpp", ".hpp")):
+    if name.endswith(REMOVED_SUFFIXES):
         return "C++ source file"
     if parts[0] == "lgtm-presentation" and "Cpp" in name:
         return "C++ deck artefact"
@@ -547,7 +549,7 @@ def removed_path_reason(rp: str) -> str | None:
 
 def check_removed_paths(rep: Report) -> None:
     r = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--cached", "--others",
-                        "--exclude-standard"], capture_output=True, text=True)
+                        "--exclude-standard"], capture_output=True, text=True, check=False)
     files = r.stdout.splitlines() if r.returncode == 0 else [
         p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*") if p.is_file()]
     for rp in files:
@@ -562,13 +564,16 @@ def check_removed_paths(rep: Report) -> None:
 
 SELF_PATH_POSITIVE = ["examples/01-x/cpp/src/main.cpp", "examples/01-x/cpp/compose.yaml",
                       "examples/01-x/conanfile.py", "a/conan.lock", "a/CMakeLists.txt",
-                      "src/x.hpp", "lgtm-presentation/edits/Foo-Cpp.fix1.json",
+                      "src/x.hpp", "a/b.h", "a/b.cc", "a/b.cxx", "a/b.hh", "a/b.hxx",
+                      "a/CMakePresets.json", "a/CMakeUserPresets.json", "a/conanfile.txt",
+                      "a/conandata.yml", "a/vcpkg.json", "lgtm-presentation/edits/Foo-Cpp.fix1.json",
                       "lgtm-presentation/Designing-Cloud-Native-APIs-Cpp.pptx"]
 SELF_PATH_NEGATIVE = ["examples/01-x/go/main.go", "examples/01-x/python/app.py",
-                      "_docs/01-x.md", "examples/cpp-notes.md", "lgtm-presentation/BUILD.md"]
+                      "_docs/01-x.md", "examples/cpp-notes.md", "foo.html", "x.hcl", "lgtm-presentation/BUILD.md"]
 
 SELF_POSITIVE = [  # (term id, string that must hit)
-    ("cpp-lang", "C++23 services"), ("cpp-word", "the cpp service"), ("drogon", "Drogon handler"),
+    ("cpp-lang", "C++23 services"), ("cpp-lang", "modern c++"),
+    ("cpp-lang", "g++ -O2 main"), ("cpp-lang", "clang++ -std=c++23"), ("libpq", "libpqxx wrapper"), ("cpp-word", "the cpp service"), ("drogon", "Drogon handler"),
     ("conan", "Conan 2 lock"), ("conan", "conanfile.py"), ("rdkafka-cpp", "rdkafka++ loop"),
     ("rdkafka-cpp", "RdKafka::Conf"), ("librdkafka", "librdkafka"), ("libpq", "libpq direct"),
     ("cppgraphqlgen", "cppgraphqlgen"), ("redis-plus-plus", "redis++ client"),
@@ -580,7 +585,7 @@ SELF_POSITIVE = [  # (term id, string that must hit)
     ("coroutines", "co_yield v"), ("std-ns", "std::string"), ("trantor", "Trantor loop"),
     ("cpp-file", "main.cpp"), ("cpp-file", "aggregation.hpp"),
 ]
-SELF_NEGATIVE = ["cppcheck-free text", "sixth", "standard", "five pillars", "stdin",
+SELF_NEGATIVE = ["cppcheck-free text", "c.cc.Invoke(ctx)", "abc++ is not it", "sixth", "standard", "five pillars", "stdin",
                  "the sixty-fourth", "Spring Boot, Quarkus, .NET, Python and Go"]
 SELF_FENCE_POSITIVE = ["```cpp", "```c++", "  ```rust", "~~~cpp"]
 SELF_FENCE_NEGATIVE = ["```java", "```csharp", "```go", "```python", "```bash", "```", "```text",

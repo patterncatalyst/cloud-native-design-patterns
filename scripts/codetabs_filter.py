@@ -30,7 +30,7 @@ Usage:
 With no paths the default site globs are used (_docs, _example_pages, _parts,
 index.html). The script is idempotent and reusable to drop a language from any
 Jekyll site built on the codetabs include. Exit 2 on a group lacking the kept
-label. Stdlib only (imports helpers from validate_site.py).
+label. Imports helpers from validate_site.py, so it needs PyYAML.
 """
 from __future__ import annotations
 
@@ -154,9 +154,9 @@ def drop_verify(old: str, new: str, path: Path, drop: str) -> list[str]:
     if len(og) != len(ng):
         return [f"{vs.rel(path)}: group count {len(ng)} != {len(og)}"]
     errs = []
-    for n, ((ol, ob), (nl, nb)) in enumerate(zip(og, ng), 1):
+    for n, ((ol, ob), (nl, nb)) in enumerate(zip(og, ng, strict=True), 1):
         exp_l = [x for x in ol if x != drop]
-        exp_b = [b for x, b in zip(ol, ob) if x != drop]
+        exp_b = [b for x, b in zip(ol, ob, strict=True) if x != drop]
         if nl != exp_l or nb != exp_b:
             errs.append(f"{vs.rel(path)}: group {n} differs from {drop!r}-less original")
     return errs
@@ -182,7 +182,7 @@ def kept_blocks(text: str, path: Path, keep: str) -> list[str]:
 
 def git_show(rev: str, path: Path) -> str | None:
     r = subprocess.run(["git", "-C", str(ROOT), "show", f"{rev}:{vs.rel(path)}"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, check=False)
     return r.stdout if r.returncode == 0 else None
 
 
