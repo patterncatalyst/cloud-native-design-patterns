@@ -1,6 +1,6 @@
 # R2 plan: move C++ out of cloud-native-design-patterns (five-language edition)
 
-Status: **APPROVED 2026-12-31**; all owner decisions at their recommendations, including leak hygiene fixed in R2. S0 done; A1-A5 next. Planned by Opus against main e1e2c9b. Paths are relative to the repo root.
+Status: **APPROVED 2026-12-31**; all owner decisions at their recommendations, including leak hygiene fixed in R2. Steps S0, A1-A5, B1, B2 and C1 done; V1 next. Planned by Opus against main e1e2c9b. Paths are relative to the repo root.
 
 Baseline: `main` = e1e2c9b. All counts below were measured read-only on that tree.
 

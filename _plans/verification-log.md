@@ -1,5 +1,7 @@
 # Verification log
 
+> **R2 (2026-12-31):** the C++ edition moved to the sibling repo `patterncatalyst/cloud-native-design-patterns-systems`. C++ records below are history from when this repo carried six languages; they describe code that no longer exists here and are not rewritten.
+
 Per-chapter verification-status footers moved here from the chapter bodies. The
 reader-facing chapters now carry a `## Build, run, observe` section (the former
 "Cross-check it yourself" section, with the example's verify command) instead;

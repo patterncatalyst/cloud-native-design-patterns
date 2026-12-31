@@ -97,5 +97,73 @@
       "regex": "\\.(cpp|hpp)\\b"
     }
   ],
-  "allow": []
+  "allow": [
+    {
+      "path": "index.html",
+      "line": "^\\s*The systems-language edition, which covers C\\+\\+, is the sibling book$",
+      "terms": [
+        "cpp-lang"
+      ],
+      "why": "owner decision R2: the sibling C++/Rust book is linked from index.html and README only"
+    },
+    {
+      "path": "README.md",
+      "line": "^The systems-language edition, which covers C\\+\\+, is the sibling book$",
+      "terms": [
+        "cpp-lang"
+      ],
+      "why": "owner decision R2: the sibling C++/Rust book is linked from index.html and README only"
+    },
+    {
+      "path": "README.md",
+      "line": "^\\[Cloud-Native Design Patterns in C\\+\\+ and Rust\\]\\(https://github\\.com/patterncatalyst/cloud-native-design-patterns-systems\\),$",
+      "terms": [
+        "cpp-lang"
+      ],
+      "why": "title of the sibling book link"
+    },
+    {
+      "path": "index.html",
+      "line": "^\\s*<a href=\"https://patterncatalyst\\.github\\.io/cloud-native-design-patterns-systems/\">Cloud-Native Design Patterns in C\\+\\+ and Rust</a>\\.$",
+      "terms": [
+        "cpp-lang"
+      ],
+      "why": "title of the sibling book link"
+    },
+    {
+      "path": "_docs/29-appendix-p-dotnet-on-linux.md",
+      "line": "^- \\*\\*P/Invoke\\*\\*: call native C libraries directly \\(`libpq`, `librdkafka`, `openssl`\\)\\.$",
+      "terms": [
+        "libpq",
+        "librdkafka"
+      ],
+      "why": ".NET P/Invoke material names real native libraries"
+    },
+    {
+      "path": "lgtm-presentation/text/Designing-Cloud-Native-APIs-DotNet.md",
+      "line": "^P/Invoke \\u2014 call native C libraries directly \\(libpq, librdkafka, openssl\\)\\.$",
+      "terms": [
+        "libpq",
+        "librdkafka"
+      ],
+      "why": "DotNet deck text copy: P/Invoke material names real native libraries"
+    },
+    {
+      "path": "lgtm-presentation/text/Designing-Cloud-Native-APIs-DotNet.md",
+      "line": "^> On Linux the runtime is libcoreclr\\.so, .* P/Invoke into native libraries such as libpq, librdkafka \\(which Confluent\\.Kafka wraps\\) and OpenSSL\\.$",
+      "terms": [
+        "libpq",
+        "librdkafka"
+      ],
+      "why": "DotNet deck text copy: P/Invoke material names real native libraries"
+    },
+    {
+      "path": "lgtm-presentation/text/Designing-Cloud-Native-APIs-DotNet.md",
+      "line": "^C# compiles to CIL bytecode, not native code\\..* performance is identical to C or C\\+\\+\\.$",
+      "terms": [
+        "cpp-lang"
+      ],
+      "why": "DotNet deck text copy: .NET runtime comparison to native code"
+    }
+  ]
 }
