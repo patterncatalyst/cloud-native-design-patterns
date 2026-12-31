@@ -123,3 +123,6 @@ the brand. Each file is applied once, to its own deck, after that deck's earlier
 | Quarkus | `edits/Designing-Cloud-Native-APIs-Quarkus.fix9.json` |
 | Python | `edits/Designing-Cloud-Native-APIs-Python.fix9.json` |
 | Go | `edits/Designing-Cloud-Native-APIs-Go.fix7.json` (also drops the sentence about the removed C++ deck) |
+
+A later repair file per deck replaces the black-box picture again after the figure lost its closing
+clause: `Spring.fix12`, `DotNet.fix12`, `Quarkus.fix10`, `Python.fix10` and `Go.fix8`, all under `edits/`.

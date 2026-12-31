@@ -4,7 +4,7 @@
  "source": "https://excalidraw.com",
  "elements": [
   {
-   "id": "r604987299",
+   "id": "r630202873",
    "type": "rectangle",
    "x": 40,
    "y": 134.0,
@@ -23,8 +23,8 @@
    "roundness": {
     "type": 3
    },
-   "seed": 1061896747,
-   "versionNonce": 1242583419,
+   "seed": 1472239952,
+   "versionNonce": 949850873,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -32,7 +32,7 @@
    "locked": false
   },
   {
-   "id": "t803333862",
+   "id": "t874653359",
    "type": "text",
    "x": 50,
    "y": 142.0,
@@ -49,8 +49,8 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1264214835,
-   "versionNonce": 1127927505,
+   "seed": 1622617660,
+   "versionNonce": 244405649,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -67,7 +67,7 @@
    "baseline": 14
   },
   {
-   "id": "t1632951671",
+   "id": "t313861868",
    "type": "text",
    "x": 50,
    "y": 162.0,
@@ -84,8 +84,8 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1008337412,
-   "versionNonce": 1218940676,
+   "seed": 1676183306,
+   "versionNonce": 723805359,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -102,7 +102,7 @@
    "baseline": 11
   },
   {
-   "id": "t306734459",
+   "id": "t1550309094",
    "type": "text",
    "x": 50,
    "y": 177.0,
@@ -119,8 +119,8 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 528935402,
-   "versionNonce": 92091517,
+   "seed": 702394834,
+   "versionNonce": 981604768,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -137,7 +137,7 @@
    "baseline": 11
   },
   {
-   "id": "r489581089",
+   "id": "r1181148491",
    "type": "rectangle",
    "x": 340,
    "y": 152.0,
@@ -156,8 +156,8 @@
    "roundness": {
     "type": 3
    },
-   "seed": 511914367,
-   "versionNonce": 923195450,
+   "seed": 150907155,
+   "versionNonce": 1155414364,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -165,7 +165,7 @@
    "locked": false
   },
   {
-   "id": "t1556573870",
+   "id": "t1071386105",
    "type": "text",
    "x": 350,
    "y": 160.0,
@@ -182,8 +182,8 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1710154521,
-   "versionNonce": 201930740,
+   "seed": 1268947983,
+   "versionNonce": 923006791,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -200,7 +200,7 @@
    "baseline": 14
   },
   {
-   "id": "t341011857",
+   "id": "t998159774",
    "type": "text",
    "x": 350,
    "y": 180.0,
@@ -217,8 +217,8 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1966488703,
-   "versionNonce": 1551339554,
+   "seed": 707922160,
+   "versionNonce": 63199210,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -235,7 +235,7 @@
    "baseline": 11
   },
   {
-   "id": "r87372458",
+   "id": "r631233554",
    "type": "rectangle",
    "x": 640,
    "y": 40,
@@ -254,8 +254,8 @@
    "roundness": {
     "type": 3
    },
-   "seed": 1614350482,
-   "versionNonce": 1999803786,
+   "seed": 857937969,
+   "versionNonce": 255225562,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -263,7 +263,7 @@
    "locked": false
   },
   {
-   "id": "t1728999101",
+   "id": "t338814466",
    "type": "text",
    "x": 650,
    "y": 48,
@@ -280,8 +280,8 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 960579478,
-   "versionNonce": 1488048603,
+   "seed": 618047676,
+   "versionNonce": 360930584,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -298,7 +298,7 @@
    "baseline": 14
   },
   {
-   "id": "r673212033",
+   "id": "r1090566166",
    "type": "rectangle",
    "x": 640,
    "y": 96,
@@ -317,8 +317,8 @@
    "roundness": {
     "type": 3
    },
-   "seed": 1160030999,
-   "versionNonce": 93541293,
+   "seed": 1329590664,
+   "versionNonce": 1666416128,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -326,7 +326,7 @@
    "locked": false
   },
   {
-   "id": "t64810276",
+   "id": "t1871921338",
    "type": "text",
    "x": 650,
    "y": 104,
@@ -343,8 +343,8 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 542639641,
-   "versionNonce": 1538551673,
+   "seed": 1099837541,
+   "versionNonce": 1456804516,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -361,7 +361,7 @@
    "baseline": 14
   },
   {
-   "id": "r944684418",
+   "id": "r1858396227",
    "type": "rectangle",
    "x": 640,
    "y": 152,
@@ -380,8 +380,8 @@
    "roundness": {
     "type": 3
    },
-   "seed": 377909273,
-   "versionNonce": 617875966,
+   "seed": 641215900,
+   "versionNonce": 1491984578,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -389,7 +389,7 @@
    "locked": false
   },
   {
-   "id": "t1627410099",
+   "id": "t1465115379",
    "type": "text",
    "x": 650,
    "y": 160,
@@ -406,8 +406,8 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1208524016,
-   "versionNonce": 841870674,
+   "seed": 822398655,
+   "versionNonce": 1633425476,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -424,7 +424,7 @@
    "baseline": 14
   },
   {
-   "id": "r1761251591",
+   "id": "r1099981911",
    "type": "rectangle",
    "x": 640,
    "y": 208,
@@ -443,8 +443,8 @@
    "roundness": {
     "type": 3
    },
-   "seed": 1419289682,
-   "versionNonce": 793701848,
+   "seed": 648905800,
+   "versionNonce": 163247943,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -452,7 +452,7 @@
    "locked": false
   },
   {
-   "id": "t1407238500",
+   "id": "t343887760",
    "type": "text",
    "x": 650,
    "y": 216,
@@ -469,8 +469,8 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 659414130,
-   "versionNonce": 1487230687,
+   "seed": 1644454167,
+   "versionNonce": 1356000370,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -487,7 +487,7 @@
    "baseline": 14
   },
   {
-   "id": "r1624322983",
+   "id": "r784583027",
    "type": "rectangle",
    "x": 640,
    "y": 264,
@@ -506,8 +506,8 @@
    "roundness": {
     "type": 3
    },
-   "seed": 10891017,
-   "versionNonce": 1493497217,
+   "seed": 1386976152,
+   "versionNonce": 1240630930,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -515,7 +515,7 @@
    "locked": false
   },
   {
-   "id": "t1587978395",
+   "id": "t1790054083",
    "type": "text",
    "x": 650,
    "y": 272,
@@ -532,8 +532,8 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1653766841,
-   "versionNonce": 1217356828,
+   "seed": 381531524,
+   "versionNonce": 951953012,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -550,7 +550,7 @@
    "baseline": 14
   },
   {
-   "id": "a1330007566",
+   "id": "a1036609076",
    "type": "arrow",
    "x": 240,
    "y": 174.0,
@@ -569,8 +569,8 @@
    "roundness": {
     "type": 2
    },
-   "seed": 1534063326,
-   "versionNonce": 1975726420,
+   "seed": 28160078,
+   "versionNonce": 711136850,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -593,7 +593,7 @@
    "endArrowhead": "arrow"
   },
   {
-   "id": "a1822837339",
+   "id": "a880207783",
    "type": "arrow",
    "x": 540,
    "y": 164.0,
@@ -612,8 +612,8 @@
    "roundness": {
     "type": 2
    },
-   "seed": 790610320,
-   "versionNonce": 21863289,
+   "seed": 74781068,
+   "versionNonce": 1399107702,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -636,7 +636,7 @@
    "endArrowhead": "arrow"
   },
   {
-   "id": "a1315074877",
+   "id": "a1564806458",
    "type": "arrow",
    "x": 540,
    "y": 169.0,
@@ -655,8 +655,8 @@
    "roundness": {
     "type": 2
    },
-   "seed": 1919620922,
-   "versionNonce": 1273896439,
+   "seed": 1139570261,
+   "versionNonce": 1567738916,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -679,7 +679,7 @@
    "endArrowhead": "arrow"
   },
   {
-   "id": "a82916048",
+   "id": "a61530177",
    "type": "arrow",
    "x": 540,
    "y": 174.0,
@@ -698,8 +698,8 @@
    "roundness": {
     "type": 2
    },
-   "seed": 675026507,
-   "versionNonce": 5649630,
+   "seed": 873398193,
+   "versionNonce": 540901766,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -722,7 +722,7 @@
    "endArrowhead": "arrow"
   },
   {
-   "id": "a1556833052",
+   "id": "a159886182",
    "type": "arrow",
    "x": 540,
    "y": 179.0,
@@ -741,8 +741,8 @@
    "roundness": {
     "type": 2
    },
-   "seed": 1295743484,
-   "versionNonce": 95724558,
+   "seed": 1852716491,
+   "versionNonce": 529234482,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -765,7 +765,7 @@
    "endArrowhead": "arrow"
   },
   {
-   "id": "a723990184",
+   "id": "a1147734011",
    "type": "arrow",
    "x": 540,
    "y": 184.0,
@@ -784,8 +784,8 @@
    "roundness": {
     "type": 2
    },
-   "seed": 316363680,
-   "versionNonce": 1710613974,
+   "seed": 1798577784,
+   "versionNonce": 1895089822,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
@@ -808,11 +808,11 @@
    "endArrowhead": "arrow"
   },
   {
-   "id": "t1091327799",
+   "id": "t1905823369",
    "type": "text",
    "x": 460,
    "y": 354,
-   "width": 786.5000000000001,
+   "width": 544.5,
    "height": 13.75,
    "angle": 0,
    "strokeColor": "#333",
@@ -825,20 +825,20 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1718317342,
-   "versionNonce": 209593682,
+   "seed": 635059526,
+   "versionNonce": 179115037,
    "isDeleted": false,
    "boundElements": [],
    "updated": 1,
    "link": null,
    "locked": false,
-   "text": "because Newman tests the API as a black box, one collection validates every implementation: the contract is the spec, not the code",
+   "text": "because Newman tests the API as a black box, one collection validates every implementation",
    "fontSize": 11,
    "fontFamily": 1,
    "textAlign": "left",
    "verticalAlign": "top",
    "containerId": null,
-   "originalText": "because Newman tests the API as a black box, one collection validates every implementation: the contract is the spec, not the code",
+   "originalText": "because Newman tests the API as a black box, one collection validates every implementation",
    "lineHeight": 1.25,
    "baseline": 11
   }

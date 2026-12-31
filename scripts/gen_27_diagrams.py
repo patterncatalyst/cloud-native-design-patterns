@@ -50,5 +50,5 @@ g.emit("27-black-box", 920, 40 + 56 * len(IMPLS) + 70,
     ],
     notes=[
         {"x": 460, "y": 40 + 56 * len(IMPLS) + 44, "anchor": "middle", "color": "#333", "bold": True,
-         "text": "because Newman tests the API as a black box, one collection validates every implementation: the contract is the spec, not the code"},
+         "text": "because Newman tests the API as a black box, one collection validates every implementation"},
     ])
