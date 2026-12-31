@@ -12,7 +12,7 @@ and changes only what OpenShift needs.
 | `operators/` | Namespace `cndp-amq-streams`, an AllNamespaces OperatorGroup and the AMQ Streams Subscription (pinned CSV, Manual approval) |
 | `infra/` | Kafka and LGTM from `../k8s/infra` with patches, a Postgres StatefulSet on the Red Hat sclorg image, the Grafana Route |
 | `components/openshift/` | Kustomize component: the `order-service` Route, ClusterIP Service, `imagePullPolicy: Always` |
-| `overlays/<lang>/` | The `../k8s` overlay plus the component, with images from the internal registry (five languages, no C++) |
+| `overlays/<lang>/` | The `../k8s` overlay plus the component, with images from the internal registry (five languages) |
 | `lib.sh` | Shared settings and helpers: the `crc-admin` context, `wait_for`, operator install, inventory, secret scrub |
 | `setup-crc.sh` | Start CRC, record and restore the current-context, fetch the ingress CA, enable the registry route if it is off |
 | `build-push-images.sh` | `docker build`, then `skopeo copy` to the internal registry with the `builder` token |

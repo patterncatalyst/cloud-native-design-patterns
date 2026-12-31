@@ -3,7 +3,7 @@
 # Results go to a TSV and per-language logs and evidence under $OUT (default
 # outside the repository).
 #
-#   k8s/verify-matrix.sh                 # all six languages
+#   k8s/verify-matrix.sh                 # all five languages
 #   k8s/verify-matrix.sh go python       # these languages
 #   OUT=/path/to/dir k8s/verify-matrix.sh
 #

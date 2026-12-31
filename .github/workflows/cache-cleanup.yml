@@ -1,6 +1,6 @@
 name: Cache cleanup
 
-# Pull request runs only restore caches, but the BuildKit and tool caches of a closed PR
+# Pull request runs only restore caches, but the caches of a closed PR
 # ref are dead weight against the 10 GB repository quota, so drop them when the PR closes.
 on:
   pull_request:

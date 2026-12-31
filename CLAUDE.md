@@ -5,21 +5,26 @@ otherwise carry over from the claude.ai sessions where this repo was built.
 
 ## What this repo is
 
-A Jekyll / GitHub Pages tutorial site teaching cloud-native API design, with **six-language
-code tabs** (Spring Boot, Quarkus, .NET, Python, C++, Go), paired **SVG + Excalidraw**
-diagrams, and a companion **eight-deck PPTX set** in `lgtm-presentation/` (six language decks and two policy decks).
+A Jekyll / GitHub Pages tutorial site teaching cloud-native API design, with **five-language
+code tabs** (Spring Boot, Quarkus, .NET, Python, Go), paired **SVG + Excalidraw**
+diagrams, and a companion **seven-deck PPTX set** in `lgtm-presentation/` (five language decks and two policy decks).
+
+The C++ edition moved to the sibling repo `patterncatalyst/cloud-native-design-patterns-systems`
+("Cloud-Native Design Patterns in C++ and Rust"). This repo links to it from `index.html` and `README.md` only.
 
 - Live site: https://patterncatalyst.github.io/cloud-native-design-patterns/
 - Owner: `patterncatalyst`. Deploy: GitHub Actions → Pages (`.github/workflows/pages.yml`).
 - Run locally: `bundle exec jekyll serve --baseurl ""` → http://localhost:4000
 
-## Current focus — modernization
+## Current focus
 
-The 20 runnable examples exist in all six languages. The staged modernization (runtime,
-versions, tests, CI) is tracked step by step in `_plans/modernization-plan.md`. S0 to S14 are
-done (2026-10-15) and work is paused; the plan's "Open follow-ups" table lists what is left
-(F1-F5: cache ageing, ConanCenter catch-up, a candidate S15 pin refresh and full matrix
-re-run). Read the plan before starting a step, and update its status table when a step lands. Examples are flipped to **verified** (footer in the chapter) only
+The 21 runnable examples exist in all five languages (09 and 28 have no language directories, 30 is
+.NET-only). **R2 (move C++ out, five-language edition) is in progress** on `release/r02`; the plan,
+step table and decisions are in `_plans/r2-cpp-removal-plan.md`. Next is S15, the GC-language LTS
+upgrade, per `_plans/gc-lts-upgrade-plan.md`. The earlier staged modernization (runtime, versions,
+tests, CI) is tracked in `_plans/modernization-plan.md`: S0 to S14 are done (2026-10-15); its "Open
+follow-ups" table lists what is left. Read the plan before starting a step, and update its status table
+when a step lands. Examples are flipped to **verified** (footer in the chapter) only
 after their `verify.sh` runs green.
 
 ## CI and branch protection
@@ -102,25 +107,22 @@ Redis 8 is tri-licensed (RSALv2 / SSPLv1 / AGPLv3); we take the free AGPLv3 open
 The repo gets 10 GB of Actions cache. Policy in `examples.yml`: every run restores caches, only a push to
 `main` writes them, and each ecosystem keeps a fixed number of entries. Maven and Go are one shared entry each
 (`maven-Linux-<hash of all pom.xml>`, `go-Linux-<hash of all go.sum>`), written by the main-only `warm-maven` /
-`warm-go` jobs, which resolve every project and delete the superseded entry. Conan is one entry per
-distinct `conan.lock` (22), pruned of sources, build trees and downloads before it is saved; on a main miss the
-builder stage is forced to run so the cache mount is never empty. BuildKit layers are `type=gha,mode=min`.
-Steady state on main, measured 2026-10-15: Conan 27 entries = 2.16 GB (avg 80 MB; 5 superseded entries
-from the S14 lock changes age out after 7 days unused), Maven 446 MB, Go 216 MB, 3.46 GB in all. Typical about
-2.7 GB (22 x 80 MB Conan + Maven 0.45 + Go 0.22 + layers 0.25 + Pages 0.05), bound 3.9 GB (22 x 135 MB Conan),
-peak about 7 GB when a Conan key bump or bulk lock change leaves superseded per-lock entries and layer blobs
-age out after 7 days unused. Arithmetic in the `examples.yml` comment.
+`warm-go` jobs, which resolve every project and delete the superseded entry. Steady state on main is about
+0.7 GB (Maven 446 MB, Go 216 MB, measured 2026-10-15, plus the Pages bundler cache), bound ~1 GB and peak
+~1.4 GB, well under the budget; the arithmetic is in the `examples.yml` comment. There is no Conan cache
+since R2.
 `cache-cleanup.yml` drops a PR ref's caches when the PR closes (same-repo PRs only).
 
 Check usage with `gh api repos/patterncatalyst/cloud-native-design-patterns/actions/cache/usage`. Drop one PR's
 caches with
 `gh cache list --ref refs/pull/<N>/merge --limit 100 --json id --jq '.[].id' | xargs -r -n1 gh cache delete`.
-The pre-S8 entries use other key prefixes than the current ones, so deleting them is safe at any time, even
-after the first main run with the new keys: `conan-Linux-` (old Conan), `setup-java-Linux-x64-maven-` and
-`setup-go-Linux-x64-ubuntu24-go-` (old Maven and Go). Current keys start `Linux-conan2-`, `maven-Linux-`, `go-Linux-`.
+The pre-S8 entries use other key prefixes than the current ones, and the Conan entries are orphaned since R2,
+so deleting them is safe at any time: `conan-Linux-` (old Conan), `Linux-conan2-` (Conan 2, removed in R2),
+`setup-java-Linux-x64-maven-` and `setup-go-Linux-x64-ubuntu24-go-` (old Maven and Go). Current keys start
+`maven-Linux-`, `go-Linux-`.
 
 ```bash
-for k in conan-Linux- setup-java-Linux-x64-maven- setup-go-Linux-x64-ubuntu24-go-; do
+for k in conan-Linux- Linux-conan2- setup-java-Linux-x64-maven- setup-go-Linux-x64-ubuntu24-go-; do
   gh cache list --key "$k" --limit 100 --json id --jq '.[].id' | xargs -r -n1 gh cache delete
 done
 ```
@@ -135,27 +137,6 @@ Do not use `gh cache delete --all`: it also removes the entries the current poli
   flagd; `signal.NotifyContext` + `atomic.Bool` shutdown.
   - Go builds use `docker.io/library/golang:1.27.2` (pinned) on a `ubi10/ubi-minimal` runtime. HOLD:
     the UBI 10 `go-toolset` ships only Go 1.26.x, so it is not used as the builder.
-- **C++**: C++23 (`CMAKE_CXX_STANDARD 23`, required, no extensions); Drogon (REST +
-  WebSocket); grpc++ sync; cppgraphqlgen; **librdkafka C++ API (`rdkafka++`)** for Kafka
-  (modern-cpp-kafka is archived upstream); **libpq direct (not libpqxx)**; sw/redis++;
-  jwt-cpp; boost::sml (saga); sol2 + Lua; OTel C++ + spdlog; Conan 2.33.0 + CMake 4.4.4 +
-  Ninja 1.13.2 + GCC 15 (`gcc-toolset-15`).
-  - C++ builds use `ubi10/ubi:10.2` (pinned) as the builder with `gcc-toolset-15`; CMake and Ninja
-    come from the upstream release binaries (sha256-verified; UBI ships cmake 3.31 / ninja 1.11)
-    and Conan from a pinned pip venv. The runtime is `ubi10/ubi-minimal` with libstdc++/libgcc linked
-    statically (the toolset's libstdc++ is newer than the one in the minimal image).
-  - ConanCenter lags upstream for some libraries (see `_plans/modernization-plan.md` S7); take the newest
-    ConanCenter version and record the gap. cppgraphqlgen is not on ConanCenter: its recipe lives next to
-    the examples that use it.
-  - Locks are regenerated with `conan lock create --update` (no lockfile in) so transitive packages take
-    the newest ConanCenter version; stale transitive pins are lifted with `override=True` in the
-    conanfile (fmt, lz4, util-linux-libuuid, jsoncpp). Held back: abseil 20260107.1 (protobuf 6.33.5),
-    protobuf 6.33.5 (grpc is below 7), opentelemetry-proto 1.7.0 (opentelemetry-cpp), taocpp-pegtl 3.2.8
-    (cppgraphqlgen needs 3.x), lua 5.4.8 (sol2), openssl 3.6.x (drogon needs <4), and, with ConanCenter behind
-    upstream, librdkafka 2.14.2 (2.16.0), opentelemetry-cpp 1.26.0 (1.29.0), drogon 1.9.13 (1.9.14) and trantor
-    1.5.28 (1.5.29). Last checked 2026-10-15: libcurl moved to 8.23.0; nothing else in range changed.
-    flex and bison get `MAKEINFO=true` through a scoped Conan conf, not a fake binary.
-    The Conan cache mount id is `cndp-conan2`; CI persists it with buildkit-cache-dance.
 - **JVM / .NET / Python** (as used in the site codetabs): Spring Boot (Spring Kafka,
   `spring-boot-starter-websocket`, Kafka Streams); Quarkus (`websockets-next`, SmallRye
   Reactive Messaging, Kafka Streams); .NET 10.0.12 (**Confluent.Kafka** 2.16.0 for Kafka —
@@ -181,10 +162,7 @@ Do not use `gh cache delete --all`: it also removes the entries the current poli
   - Python: uv with `pyproject.toml` and a committed `uv.lock`; pydantic-settings for configuration.
   - Caching (25): the framework cache serves read-through only; the other strategies keep explicit Redis
     clients so they can report `"source"` and survive a Redis outage.
-  - Go: `any`, not `interface{}` (generated `*.pb.go` files excepted). C++ logging: Drogon services use
-    Drogon's `LOG_*`; services without Drogon use spdlog. `std::cout`/`std::cerr` only for CLI and test output.
-    Adding a Conan dependency to an existing lock uses `conan lock create --lockfile=conan.lock
-    --lockfile-partial`, so the other pins stay.
+  - Go: `any`, not `interface{}` (generated `*.pb.go` files excepted).
 - **Resilience and gRPC through libraries (S14):**
   - Breaker, retry and bulkhead: Spring Boot uses Resilience4j (`resilience4j-spring-boot4` 2.4.0 with
     `spring-boot-starter-aspectj`; annotations on a separate bean, limits in properties; per-tenant
@@ -194,8 +172,7 @@ Do not use `gh cache delete --all`: it also removes the entries the current poli
     (the package only sets a floor), and System.Threading.RateLimiting's `PartitionedRateLimiter` for
     per-tenant limits; Python uses tenacity (retry) and pybreaker (breaker, around awaited calls with
     `calling()`), bulkheads on `asyncio.Semaphore`; Go keeps sony/gobreaker and cenkalti/backoff and uses
-    `golang.org/x/sync/semaphore` for bulkheads. C++ has no maintained library on ConanCenter, so its breaker
-    and bulkhead stay in the service, in Drogon coroutine handlers that never block an event-loop thread.
+    `golang.org/x/sync/semaphore` for bulkheads.
   - Contract: a full bulkhead refuses at once with 429 (never queues); `/breaker-state` is `{name, state}`
     with `closed|open|half-open`, plus whatever metrics the library exposes. Shared breaker settings:
     5 failures open it, 10 s open, 2 trial successes close it (Polly lets one trial through).
@@ -216,8 +193,8 @@ k6, Locust.
 
 ## Site-authoring conventions (when editing docs)
 
-- **Code tabs:** `{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}`
-  followed by **6 fenced blocks** in order (`java, java, csharp, python, cpp, go`). C++/Go
+- **Code tabs:** `{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}`
+  followed by **5 fenced blocks** in order (`java, java, csharp, python, go`). Go
   `{{` must be `{% raw %}`-guarded **or** restructured (Go: use `append()` for header slices).
 - **Diagrams:** `scripts/generate_diagram.py` — `emit(name, w, h, bands, nodes, edges, notes)`;
   node styles `box/sub/accent/kernel/user/ghost/ink`; edges `amber/dashed/bidir`. Every figure
@@ -238,7 +215,14 @@ k6, Locust.
   not a chapter footer.
 - **Validate before commit:** front-matter parses; raw-guard balance; **0 unguarded `{{`**;
   each codetab block-count == its `langs` count; referenced figures exist (`.svg` + `.excalidraw`);
-  **0 positional terms**.
+  **0 positional terms**; **0 removed-stack names** (the C++ stack: language, Drogon, Conan, CMake,
+  librdkafka, libpq, spdlog and the rest of `scripts/removed-stack.json`) anywhere in the site, examples,
+  figures or deck text copies, code fences included, except the content-matched entries in that file (each
+  with a `why`; an entry that matches nothing fails the build); fence info strings limited to the
+  language-neutral set in `validate_site.py` (no `cpp`, `c++`, `rust`); **removed paths**: no
+  `examples/*/cpp/` file, `conanfile.py`, `conan.lock`, `CMakeLists.txt`, `*.cpp`, `*.hpp` or
+  `lgtm-presentation/*Cpp*` file anywhere in the tree. `--report` lists removed-stack hits without
+  failing; `--self-test` checks the rules themselves.
 - **Professional voice:** `scripts/voice-scan.sh` must report 0 ban-tier hits (CI gate in
   `content-ok`). Watch-tier hits are reviewed in context: rewrite them unless the word is
   literal (a machine that fails silently, minikube as the subject, a result table). Scope:
@@ -252,8 +236,8 @@ k6, Locust.
 
 ## The decks (`lgtm-presentation/`)
 
-Eight decks: Python, Spring Boot, Quarkus, .NET, Go and C++ (`Designing-Cloud-Native-APIs-<Lang>.pptx`,
-Appendix R on minikube in all six, no Appendix S) plus `K8s-Environment-Access-Policies` and
+Seven decks: Python, Spring Boot, Quarkus, .NET and Go (`Designing-Cloud-Native-APIs-<Lang>.pptx`,
+Appendix R on minikube in all five, no Appendix S) plus `K8s-Environment-Access-Policies` and
 `Network-Policy-Process-Advisory` with their `.md` and `.docx` companions. No generator exists: change a deck
 in place with `scripts/deck_edit.py` and an edit file under `lgtm-presentation/edits/` (applied once, to the
 committed deck; the S12 venv holds python-pptx and cairosvg), then run `python3 scripts/deck_text.py --write`

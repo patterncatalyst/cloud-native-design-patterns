@@ -40,10 +40,9 @@ database in the hot path.
 
 Here is the canonical example, revenue per merchant in tumbling five-minute
 windows, in each ecosystem. The JVM stacks use Kafka Streams; .NET uses Streamiz
-(a native Kafka Streams port); Python uses faust-streaming; C++ keeps bounded state
-in-process and reaches for Flink only when the state outgrows a single worker.
+(a native Kafka Streams port); Python uses faust-streaming; Go uses goka.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // stream-processor RevenueTopology.java (excerpt): order.placed -> revenue.by-merchant
@@ -146,30 +145,6 @@ async def aggregate(stream):
             revenue=revenue[order.merchant_id].value()))     # derived stream out
 ```
 
-```cpp
-// stream-processor (excerpt, simplified): order.placed -> per-merchant tumbling
-// windows -> revenue.by-merchant. Bounded state fits in-process; joins: Flink.
-std::unordered_map<std::string, cndp::MerchantWindows> merchants_;  // open windows
-
-void aggregate(const std::string& merchant, int64_t ts, const cndp::Decimal& amount) {
-  auto it = merchants_.try_emplace(merchant,
-                cndp::MerchantWindows(window_seconds_)).first;   // WINDOW_SECONDS
-  auto update = it->second.apply(ts, amount);    // nullopt: late record, dropped
-  if (!update) return;
-  send("revenue.by-merchant", merchant,           // running total for the window
-       cndp::revenue_json(merchant, *update), 0);
-}
-
-bool commit_batch() {                            // after each batch of up to 500
-  producer_->flush(30000);                       // outputs delivery-reported first
-  if (reports_.failed() > 0) return false;       // else exit, replay from last commit
-  consumer_->commitSync();                       // then commit the input offsets
-  return true;
-}
-// The example re-keys order.placed through a repartition topic first, so each
-// merchant's records land on one partition and one instance.
-```
-
 ```go
 // goka: a group (the Kafka consumer group) with a changelog-backed table. Stage one re-keys
 // each order by merchant; stage two folds it into the merchant's tumbling windows and emits
@@ -199,10 +174,7 @@ Every tab is the same topology: read `order.placed`, group by merchant, bucket i
 five-minute windows, fold each window into a running total, and write the result to
 a derived `revenue.by-merchant` stream. The JVM, .NET, Python and Go versions (Kafka Streams, Streamiz, faust-streaming, goka) get a
 changelog-backed store built in: kill the pod and the window state rebuilds by
-replaying the changelog topic. The C++ version keeps the window map in process,
-which is fine while the state is bounded; once you need joins or state larger than a
-worker, that is the signal to move to a dedicated engine like Flink rather than
-hand-roll it.
+replaying the changelog topic.
 
 ## Delivery guarantees in stream processing
 
@@ -277,7 +249,7 @@ event-time we expect to be", which is essential for multi-source joins where
 sources have different latencies.
 
 **When to reach for Flink**: in-process stream processing (Kafka Streams, faust-streaming,
-Streamiz, goka, the C++ loop in this chapter's example) works well for single-topic,
+Streamiz, goka) works well for single-topic,
 bounded-state computations. Once you need **stream-to-stream joins** (correlate
 orders with payments by key and time), **state larger than a single worker's
 memory**, or **exactly-once across multiple Kafka clusters**, a dedicated engine
@@ -330,14 +302,14 @@ point; scaling a backlog-bound consumer on CPU would miss the load entirely.
 ## Build, run, observe
 
 ```bash
-cd examples/06-stream-processing/python     # or any of the six language stacks
+cd examples/06-stream-processing/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running stack (11/11 in
-each of the six languages), asserting orders for two merchants land in the derived
+each of the five languages), asserting orders for two merchants land in the derived
 `revenue.by-merchant` topic with a per-merchant aggregation, the `stream-processor` consumer
 group exists, pausing that consumer and sending a burst of orders makes its lag on
 `order.placed` rise above zero, resuming it drains the lag back down, and the burst's

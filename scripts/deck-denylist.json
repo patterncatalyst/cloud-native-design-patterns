@@ -23,13 +23,6 @@
   "why": "stream processing is faust-streaming 0.15.3 (S5); its Python module is `faust` (faust.App), which stays"
  },
  {
-  "id": "modern-cpp-kafka",
-  "regex": "modern-cpp-kafka|kafka::clients",
-  "flags": "i",
-  "exempt": "archived",
-  "why": "C++ Kafka is librdkafka's C++ API rdkafka++ (S7)"
- },
- {
   "id": "masstransit",
   "regex": "MassTransit",
   "flags": "i",
@@ -48,29 +41,6 @@
   "flags": "i",
   "exempt": "kubeconform",
   "why": "kubeval is unmaintained; kubeconform v0.8.0"
- },
- {
-  "id": "libpqxx",
-  "regex": "\\b(lib)?pqxx\\b",
-  "exempt": "\\bnot (lib)?pqxx\\b",
-  "why": "C++ uses libpq directly (S7)"
- },
- {
-  "id": "cxx-old-standard",
-  "regex": "[Cc]\\+\\+ ?(17|20)\\b|c\\+\\+2a|-std=c\\+\\+(17|20)|CMAKE_CXX_STANDARD (17|20)\\b",
-  "exempt": "\\b(since|in|from) [Cc]\\+\\+ ?(17|20)\\b",
-  "why": "C++23 (S7); history ('since C++20') stays"
- },
- {
-  "id": "gcc-old",
-  "regex": "\\bGCC 1[0-4]\\b|gcc-toolset-1[0-4]\\b",
-  "why": "GCC 15 via gcc-toolset-15 (S7)"
- },
- {
-  "id": "cmake-old",
-  "regex": "\\bCMake 3\\.\\d+",
-  "exempt": "UBI ships",
-  "why": "CMake 4.4.4 (S7)"
  },
  {
   "id": "quarkus-old",
@@ -190,10 +160,10 @@
   "why": "quay.io/debezium/connect:3.7.0.Final (S8)"
  },
  {
-  "id": "five-implementations",
-  "regex": "\\b(five|5) (implementations|backends)\\b",
+  "id": "stale-impl-count",
+  "regex": "\\b(six|6) (implementations|backends)\\b",
   "flags": "i",
-  "why": "six language implementations (Go added)"
+  "why": "five language implementations since the C++ edition moved out"
  },
  {
   "id": "latest-tag",

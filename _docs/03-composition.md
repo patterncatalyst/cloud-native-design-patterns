@@ -58,7 +58,7 @@ calls `order-service` over REST; the `Order.stock` field resolves *on demand* by
 calling `inventory` over gRPC. **Each field resolves against its owning service**:
 the gateway is only the composition layer.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 @Controller                                   // spring-boot-starter-graphql
@@ -140,26 +140,6 @@ class Query:
         return await order_client.get(id)    # REST call to order-service
 
 schema = strawberry.Schema(query=Query)      # SDL exported to the registry
-```
-
-```cpp
-// schema.graphql is the contract — schemagen produces these types:
-//   type Query { order(id: ID!): Order }
-//   type Order { id: ID!  sku: String!  status: String!  stock: Int! }
-class OrderResolver : public object::Order {
- public:
-  OrderResolver(Order o, InventoryClient& inv) : o_(std::move(o)), inv_(inv) {}
-  service::AwaitableScalar<std::string> getId()     const { co_return o_.id; }
-  service::AwaitableScalar<std::string> getSku()    const { co_return o_.sku; }
-  service::AwaitableScalar<std::string> getStatus() const { co_return o_.status; }
-  service::AwaitableScalar<int> getStock() const {     // resolved on demand, via gRPC
-    auto reply = co_await inv_.ReserveStock_view(o_.sku);
-    co_return reply.remaining();
-  }
- private:
-  Order o_;
-  InventoryClient& inv_;
-};
 ```
 
 ```go
@@ -265,14 +245,14 @@ exactly why it becomes a distributed monolith.
 ## Build, run, observe
 
 ```bash
-cd examples/03-composition/python     # or any of the six language stacks
+cd examples/03-composition/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running stack (8/8 in
-each of the six languages), asserting the gateway's health endpoint and the backing order
+each of the five languages), asserting the gateway's health endpoint and the backing order
 API respond, a GraphQL query without the `stock` field omits it (no inventory call), a
 query with `stock` resolves it from the gRPC inventory service, the gateway logs a single
 batched DataLoader call across the backend skus, and a single-order lookup by id resolves.

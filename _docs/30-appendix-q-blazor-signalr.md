@@ -179,7 +179,7 @@ cd ..
 `verify.sh` checks health, order placement and listing, the dashboard page, and the SignalR
 negotiate endpoint, then drives a minimal Python SignalR client to confirm Redis backplane
 delivery in both directions between the two dashboard instances (8080 and 8081) and again
-after restarting one instance. It is .NET only, not six languages.
+after restarting one instance. It is .NET only, not five languages.
 
 Run the Blazor Server example, open the dashboard in two browser tabs, and place an
 order via `curl`. Both tabs should update simultaneously, confirming the SignalR hub

@@ -14,7 +14,7 @@ site walks through the design; this page is the command reference. The OpenShift
 | `base/` | The three Deployments and the order-service NodePort Service |
 | `overlays/<lang>/` | Image names and the environment variables that language reads |
 | `setup-profile.sh` | Create or start the `cndp-k8s` profile with the NodePorts published on 127.0.0.1 |
-| `images.sh` | The image table (18 Containerfile rows), sourced by this directory's and `../openshift`'s build scripts |
+| `images.sh` | The image table (15 Containerfile rows), sourced by this directory's and `../openshift`'s build scripts |
 | `build-images.sh` | `docker build` each image, then `minikube image load` it |
 | `deploy.sh` | Strimzi operator, infrastructure, one language overlay |
 | `verify-matrix.sh` | Build, deploy, verify and tear down each language in turn |
@@ -38,7 +38,7 @@ RUNTIME=kubernetes BASE=http://127.0.0.1:30080 ./verify.sh
 k8s/teardown.sh                      # remove the cndp-05 namespace
 ```
 
-For all six languages in sequence: `OUT=/tmp/cndp-k8s-matrix k8s/verify-matrix.sh`.
+For all five languages in sequence: `OUT=/tmp/cndp-k8s-matrix k8s/verify-matrix.sh`.
 
 The scripts always name the profile (`--context cndp-k8s`, `--kube-context cndp-k8s`) and start
 minikube with `--keep-context`. minikube's restart path overrides that flag when the API-server

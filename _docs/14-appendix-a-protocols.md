@@ -72,10 +72,10 @@ an HTTP/2 stream, and reversing all of that on the far side) is generated.
    caption="Figure A.4: How an RPC travels: a typed call in, protobuf on the wire, a typed call out" %}
 
 From the caller's side it is a single typed method: no URL, no JSON, no status-code
-mapping. This stub call is the same `ReserveStock` invocation in all six stacks;
+mapping. This stub call is the same `ReserveStock` invocation in all five stacks;
 each language gets a generated client from the one `.proto`.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // a Spring bean wraps the generated blocking stub; Spring gRPC builds and owns the channel
@@ -126,18 +126,6 @@ def reserve(sku: str, qty: int) -> int:
     return reply.remaining
 ```
 
-```cpp
-// grpc++ sync API — generated typed stub
-auto stub = Inventory::NewStub(channel);
-
-int reserve(const std::string& sku, int qty) {
-  ReserveRequest req; req.set_sku(sku); req.set_quantity(qty);
-  ReserveReply reply; grpc::ClientContext ctx;
-  grpc::Status st = stub->ReserveStock(&ctx, req, &reply);   // one typed call
-  return st.ok() ? reply.remaining() : -1;
-}
-```
-
 ```go
 // generated typed client over a shared connection
 func reserve(ctx context.Context, client pb.InventoryClient,
@@ -177,7 +165,7 @@ matters: a slow consumer must be allowed to slow the producer rather than buffer
 without bound. Here is the server side of a server-streaming RPC in each stack;
 note how every one expresses "push many, then finish."
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // server-streaming RPC; Spring gRPC registers the @GrpcService bean on its server
@@ -223,18 +211,6 @@ class OrderEventsServicer(order_pb2_grpc.OrderEventsServicer):
         for e in events.since(request.cursor):
             yield order_pb2.OrderEvent(             # yield streams each event
                 id=e.id, type=e.type)
-```
-
-```cpp
-grpc::Status StreamOrderEvents(grpc::ServerContext* ctx,
-                               const StreamRequest* req,
-                               grpc::ServerWriter<OrderEvent>* writer) override {
-  for (const auto& e : events_.since(req->cursor())) {
-    OrderEvent ev; ev.set_id(e.id); ev.set_type(e.type);
-    writer->Write(ev);                          // push each event down the stream
-  }
-  return grpc::Status::OK;
-}
 ```
 
 ```go

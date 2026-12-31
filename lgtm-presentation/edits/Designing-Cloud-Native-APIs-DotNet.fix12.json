@@ -1,0 +1,10 @@
+{
+ "ops": [
+  {
+   "op": "replace_picture",
+   "sldId": 534,
+   "shape_id": 6,
+   "png": "lgtm-presentation/edits/png/27-black-box.png"
+  }
+ ]
+}

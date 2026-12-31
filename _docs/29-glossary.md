@@ -132,7 +132,6 @@ might expect.
 | MVC | Model-View-Controller | The legacy web UI pattern migrated from |
 | UI | User Interface | The client surface, e.g. Blazor in the .NET stack |
 | AI | Artificial Intelligence | The agent context the opening chapter frames the book around |
-| RAII | Resource Acquisition Is Initialization | The C++ lifetime idiom tying cleanup to scope |
 | JVM | Java Virtual Machine | The runtime for the Spring Boot and Quarkus examples |
 
 ## Standards and licensing

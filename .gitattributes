@@ -6,9 +6,6 @@ examples/** linguist-vendored=false linguist-generated=false linguist-documentat
 # ==============================================================================
 *.py linguist-language=Python
 *.go linguist-language=Go
-*.cpp linguist-language=C++
-*.hpp linguist-language=C++
-*.h linguist-language=C++
 *.java linguist-language=Java
 
 # ==============================================================================
@@ -26,10 +23,9 @@ examples/** linguist-vendored=false linguist-generated=false linguist-documentat
 # Go exclusions
 **/vendor/* linguist-detectable=false
 
-# C++ exclusions
+# Build output exclusions
 **/build/* linguist-detectable=false
 **/bin/* linguist-detectable=false
-**/.cmake/* linguist-detectable=false
 
 # Java exclusions
 **/.gradle/* linguist-detectable=false
@@ -50,7 +46,7 @@ examples/** linguist-vendored=false linguist-generated=false linguist-documentat
 
 # ==============================================================================
 # JEKYLL SITE CHROME & SLIDE DECKS (added) — site scaffolding, not source.
-# Lets the real lead language (Java, the largest of the six) surface on the card.
+# Lets the real lead language (Java, the largest of the five) surface on the card.
 # ==============================================================================
 _site/**        linguist-generated
 _layouts/**     linguist-documentation

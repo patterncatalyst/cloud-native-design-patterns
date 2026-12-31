@@ -47,7 +47,7 @@ logic, correct status codes (**201** on create, not 200), and **cursor**
 pagination rather than offset (offset breaks under concurrent writes and slows
 down at depth).
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 @RestController
@@ -148,30 +148,6 @@ async def list_orders(after: str | None = Query(None), limit: int = 50):
     return await orders.page(after=after, limit=limit)
 ```
 
-```cpp
-// orders_controller.h — Drogon controller; the OpenAPI YAML is the contract
-struct OrderIn { std::string sku; int quantity; };
-struct Order   { std::string id, sku, status; int quantity; };
-
-class Orders : public drogon::HttpController<Orders> {
- public:
-  METHOD_LIST_BEGIN
-    ADD_METHOD_TO(Orders::place, "/orders", Post);
-    ADD_METHOD_TO(Orders::list,  "/orders?after={1}&limit={2}", Get);
-  METHOD_LIST_END
-};
-
-// orders_controller.cc — body validated against the YAML, 201 on create
-Task<> Orders::place(HttpRequestPtr req, auto cb) {
-  auto in = co_await parse_validated<OrderIn>(req);    // throws → 400
-  Order o = co_await orders.create(in);
-  co_await events.publish("order.placed", o);          // emit (made safe in ch. 04)
-  auto r  = HttpResponse::newHttpJsonResponse(to_json(o));
-  r->setStatusCode(k201Created);                       // 201, not 200
-  cb(r);
-}
-```
-
 ```go
 // orders.go — net/http (Go 1.22+ ServeMux); validated input, 201 on create
 type OrderIn struct {
@@ -244,7 +220,7 @@ and both sides share types.
 The server side is generated too: you implement the service interface the `.proto`
 produces and fill in the one method, never touching the wire format itself.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // inventory-service (excerpt): a @GrpcService bean; spring-boot-starter-grpc-server hosts it on
@@ -304,21 +280,6 @@ class InventoryServicer(inventory_pb2_grpc.InventoryServicer):
         remaining = stock.reserve(request.sku, request.quantity)
         return inventory_pb2.ReserveReply(
             reserved=remaining >= 0, remaining=max(remaining, 0))
-```
-
-```cpp
-// inventory_service.cc — grpc++ sync API; generated Inventory::Service base
-class InventoryServiceImpl final : public Inventory::Service {
-  grpc::Status ReserveStock(grpc::ServerContext* ctx,
-                            const ReserveRequest* req,
-                            ReserveReply* reply) override {
-    int remaining = stock_.reserve(req->sku(), req->quantity());  // generated accessors
-    reply->set_reserved(remaining >= 0);
-    reply->set_remaining(std::max(remaining, 0));
-    return grpc::Status::OK;
-  }
-  Stock stock_;
-};
 ```
 
 ```go
@@ -405,14 +366,14 @@ re-inventing (and mis-tuning) retries in code.
 ## Build, run, observe
 
 ```bash
-cd examples/02-communications/python     # or any of the six language stacks
+cd examples/02-communications/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running stack (10/10 in
-each of the six languages), asserting a create returns `201` with an id and status, a bad
+each of the five languages), asserting a create returns `201` with an id and status, a bad
 body returns `422` before business logic runs, cursor pagination returns a page with a
 `next_cursor`, an order with available stock comes back confirmed while one exceeding stock
 is rejected (the gRPC stock reservation), a GraphQL orders query returns data, and the

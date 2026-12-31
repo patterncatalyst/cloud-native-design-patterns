@@ -83,7 +83,7 @@ signal* rather than later is what makes it early enough to matter. The tabs are 
 `examples/21-graceful-shutdown`: a 5-second `DRAIN_DELAY_SECONDS` and a 20-second drain
 bound, which together fit the 30-second grace period.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // DrainLifecycle.java (excerpt), examples/21-graceful-shutdown/spring-boot
@@ -187,31 +187,6 @@ async def readyz(): return JSONResponse({}, 503 if shutting_down else 200)
 # run: uvicorn main:app --timeout-graceful-shutdown 20   # bounds the HTTP drain
 ```
 
-```cpp
-// order-service (excerpt), examples/21-graceful-shutdown/cpp: one SIGTERM drives the drain
-std::atomic<bool> g_shutting_down{false};     // /readyz answers 503 once it is set
-std::atomic<int>  g_in_flight{0};             // RAII InFlightGuard: one per request
-extern "C" void sigterm_handler(int) {        // async-signal-safe: one atomic store
-  g_shutting_down.store(true, std::memory_order_release);
-}
-void shutdown_watcher() {                     // outside signal context
-  while (!g_shutting_down.load(std::memory_order_acquire))
-    std::this_thread::sleep_for(50ms);        // (also returns on g_watcher_stop)
-  const int delay = std::atoi(env("DRAIN_DELAY_SECONDS", "5"));
-  std::this_thread::sleep_for(std::chrono::seconds(delay));    // endpoints update
-  const auto deadline = std::chrono::steady_clock::now() + 20s; // bounded in-flight wait
-  while (g_in_flight.load() > 0 && std::chrono::steady_clock::now() < deadline)
-    std::this_thread::sleep_for(100ms);
-  app().quit();                               // stop the listeners: run() returns
-}
-int main() {
-  app().registerBeginningAdvice([] { std::signal(SIGTERM, sigterm_handler); });  // after init
-  std::thread watcher(shutdown_watcher);      // ... handlers, addListener("0.0.0.0", 8080)
-  app().run();  g_watcher_stop.store(true);  watcher.join();
-  g_pool.reset();                             // close the database connections; exit 0
-}
-```
-
 ```go
 // main.go (excerpt), examples/21-graceful-shutdown/go: one SIGTERM drives the drain
 const shutdownTimeout = 20 * time.Second // drain delay + this stays under the 30s grace
@@ -238,18 +213,17 @@ so the readiness endpoint returns `503` immediately (the "stop new traffic" step
 registered at the signal so it fires before anything else), while `/healthz` stays `200`.
 Each runtime's default handler would start the shutdown at once, so the examples take the
 signal themselves: a `sun.misc.Signal` handler on the JVM, `PosixSignalRegistration` with a
-manual host lifetime in .NET, an async-signal-safe atomic store and a watcher thread in
-C++, `signal.NotifyContext` in Go. After `DRAIN_DELAY_SECONDS` (the in-process form of a
+manual host lifetime in .NET, `signal.NotifyContext` in Go. After `DRAIN_DELAY_SECONDS` (the in-process form of a
 `preStop` sleep) the service stops accepting and the HTTP server drains in-flight requests,
 bounded by an explicit timeout (`--timeout-graceful-shutdown`, `timeout-per-shutdown-phase`,
-`quarkus.shutdown.timeout`, `ShutdownTimeout`, the `Shutdown` context, the C++ deadline) so a
+`quarkus.shutdown.timeout`, `ShutdownTimeout`, the `Shutdown` context) so a
 stuck request cannot hang the deploy. In Python the readiness handler takes the place of
 uvicorn's own, so it keeps uvicorn's handler and chains to it: the single `SIGTERM` flips
 readiness, and after the drain delay the handler hands over to uvicorn, which then drains. A
 handler installed at import time, before uvicorn starts, would replace uvicorn's for good and
 the server would never drain. And the shutdown hook (FastAPI's `lifespan` after the
 `yield`, a Spring `ContextClosedEvent` listener, a Quarkus `ShutdownEvent` observer, a .NET
-hosted service's `StopAsync`, the C++ code after `run()` returns) runs once HTTP is done and
+hosted service's `StopAsync`) runs once HTTP is done and
 is where you stop the consumer (which commits offsets and leaves the group) and close pools
 before the process exits 0. The order is the whole point: readiness down, drain delay, drain
 HTTP, then drain everything else.
@@ -319,14 +293,14 @@ References: the Quarkus lifecycle guide and Markus Eisele's "Quarkus Graceful Sh
 ## Build, run, observe
 
 ```bash
-cd examples/21-graceful-shutdown/python     # or any of the six language stacks
+cd examples/21-graceful-shutdown/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running stack (17/17 in
-each of the six languages), asserting one SIGTERM produces the readiness flip to 503, the drain
+each of the five languages), asserting one SIGTERM produces the readiness flip to 503, the drain
 log lines, and an exit code of 0 inside the grace period, that a `docker stop` times out cleanly
 rather than falling back to `SIGKILL`, and that orders placed before a restart are still present
 after it.

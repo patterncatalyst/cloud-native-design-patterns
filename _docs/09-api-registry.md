@@ -56,7 +56,7 @@ curl -s -o /dev/null -w "%{http_code}" -X POST \
 The same call works from application or pipeline code in any language, returning
 exactly the status code the CI gate keys off:
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // RegistryClient.java — register a new version; the registry enforces the rule
@@ -126,28 +126,6 @@ def publish(group: str, artifact_id: str, schema: str) -> int:
     )                           # the v3 CreateVersion body; the schema text is a string
     return r.status_code        # 200 if compatible, 400 if the rule rejects it
 ```
-
-{% raw %}
-```cpp
-// registry_client.h — register a new version (Drogon HttpClient); the registry enforces the rule
-#include <drogon/HttpClient.h>
-
-inline int publish(const std::string& group, const std::string& artifact_id,
-                   const std::string& schema) {
-  Json::Value body;                                   // the v3 CreateVersion body
-  body["content"]["content"] = schema;                // the schema text, as a string
-  body["content"]["contentType"] = "application/json";
-  auto req = drogon::HttpRequest::newHttpJsonRequest(body);
-  req->setMethod(drogon::Post);
-  req->setPath("/apis/registry/v3/groups/" + group + "/artifacts/" + artifact_id +
-               "/versions");
-  auto client = drogon::HttpClient::newHttpClient("http://apicurio.registry.svc");
-  auto [result, resp] = client->sendRequest(req);     // synchronous: not on the event loop
-  if (result != drogon::ReqResult::Ok) return 0;      // no answer from the registry
-  return static_cast<int>(resp->statusCode());        // 200 if compatible, 400 if rejected
-}
-```
-{% endraw %}
 
 ```go
 // registry_client.go — register a new version; the registry enforces the rule
@@ -239,7 +217,7 @@ compatibility check: validate the schema without creating a version. This is use
 in local development and pre-commit hooks, where you want fast feedback without
 polluting the registry with test versions.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // DryRunValidator.java — validate a schema without creating a version
@@ -292,26 +270,6 @@ def is_compatible(group: str, artifact_id: str, schema: str) -> bool:
     return r.status_code == 200                            # True = compatible
 ```
 
-{% raw %}
-```cpp
-// dry_run_validator.h — validate a schema without creating a version (Drogon HttpClient)
-inline bool is_compatible(const std::string& group, const std::string& artifact_id,
-                          const std::string& schema) {
-  Json::Value body;                                   // the v3 CreateVersion body
-  body["content"]["content"] = schema;
-  body["content"]["contentType"] = "application/json";
-  auto req = drogon::HttpRequest::newHttpJsonRequest(body);
-  req->setMethod(drogon::Post);
-  req->setPath("/apis/registry/v3/groups/" + group + "/artifacts/" + artifact_id +
-               "/versions");
-  req->setParameter("dryRun", "true");                // query string: no version created
-  auto client = drogon::HttpClient::newHttpClient("http://apicurio.registry.svc");
-  auto [result, resp] = client->sendRequest(req);
-  return result == drogon::ReqResult::Ok && resp->statusCode() == drogon::k200OK;
-}
-```
-{% endraw %}
-
 ```go
 // dry_run_validator.go — validate a schema without creating a version
 func isCompatible(group, artifactID string, schema []byte) (bool, error) {
@@ -339,7 +297,7 @@ docker compose up -d --build --wait
 ```
 
 This example is language-agnostic: Apicurio Registry is the only service under
-test, so there is one stack, not six. `verify.sh` runs the end-to-end checks
+test, so there is one stack. `verify.sh` runs the end-to-end checks
 against the running registry (8/8), asserting schema registration, the
 `BACKWARD` compatibility rule, rejection of a breaking change (renamed field)
 with `400` and a `RuleViolationException`, acceptance of an additive change

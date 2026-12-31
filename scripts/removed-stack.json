@@ -1,0 +1,169 @@
+{
+  "terms": [
+    {
+      "id": "cpp-lang",
+      "regex": "C\\+\\+|\\bc\\+\\+(?=\\d|\\s+[A-Za-z])|\\b(?:g|clang)\\+\\+(?=\\s+-)"
+    },
+    {
+      "id": "cpp-word",
+      "regex": "\\bcpp\\b"
+    },
+    {
+      "id": "drogon",
+      "regex": "Drogon",
+      "flags": "i"
+    },
+    {
+      "id": "conan",
+      "regex": "\\bConan\\b|conanfile",
+      "flags": "i"
+    },
+    {
+      "id": "rdkafka-cpp",
+      "regex": "rdkafka\\+\\+|RdKafka::"
+    },
+    {
+      "id": "librdkafka",
+      "regex": "librdkafka"
+    },
+    {
+      "id": "libpq",
+      "regex": "\\blibpq(?:xx)?\\b"
+    },
+    {
+      "id": "cppgraphqlgen",
+      "regex": "cppgraphqlgen"
+    },
+    {
+      "id": "redis-plus-plus",
+      "regex": "redis\\+\\+|redis-plus-plus"
+    },
+    {
+      "id": "jwt-cpp",
+      "regex": "jwt-cpp"
+    },
+    {
+      "id": "boost-sml",
+      "regex": "boost::sml|Boost\\.SML"
+    },
+    {
+      "id": "sol2",
+      "regex": "\\bsol2\\b"
+    },
+    {
+      "id": "spdlog",
+      "regex": "spdlog"
+    },
+    {
+      "id": "gcc-toolset",
+      "regex": "gcc-toolset"
+    },
+    {
+      "id": "cmake",
+      "regex": "\\bCMake",
+      "flags": "i"
+    },
+    {
+      "id": "cmakelists",
+      "regex": "CMakeLists"
+    },
+    {
+      "id": "raii",
+      "regex": "\\bRAII\\b"
+    },
+    {
+      "id": "grpc-cpp",
+      "regex": "grpc\\+\\+"
+    },
+    {
+      "id": "otel-cpp",
+      "regex": "opentelemetry-cpp"
+    },
+    {
+      "id": "coroutines",
+      "regex": "co_await|co_return|co_yield"
+    },
+    {
+      "id": "std-ns",
+      "regex": "std::"
+    },
+    {
+      "id": "trantor",
+      "regex": "\\btrantor\\b",
+      "flags": "i"
+    },
+    {
+      "id": "cpp-file",
+      "regex": "\\.(cpp|hpp)\\b"
+    }
+  ],
+  "allow": [
+    {
+      "path": "index.html",
+      "line": "^\\s*The systems-language edition, which covers C\\+\\+, is the sibling book$",
+      "terms": [
+        "cpp-lang"
+      ],
+      "why": "owner decision R2: the sibling C++/Rust book is linked from index.html and README only"
+    },
+    {
+      "path": "README.md",
+      "line": "^The systems-language edition, which covers C\\+\\+, is the sibling book$",
+      "terms": [
+        "cpp-lang"
+      ],
+      "why": "owner decision R2: the sibling C++/Rust book is linked from index.html and README only"
+    },
+    {
+      "path": "README.md",
+      "line": "^\\[Cloud-Native Design Patterns in C\\+\\+ and Rust\\]\\(https://github\\.com/patterncatalyst/cloud-native-design-patterns-systems\\),$",
+      "terms": [
+        "cpp-lang"
+      ],
+      "why": "title of the sibling book link"
+    },
+    {
+      "path": "index.html",
+      "line": "^\\s*<a href=\"https://patterncatalyst\\.github\\.io/cloud-native-design-patterns-systems/\">Cloud-Native Design Patterns in C\\+\\+ and Rust</a>\\.$",
+      "terms": [
+        "cpp-lang"
+      ],
+      "why": "title of the sibling book link"
+    },
+    {
+      "path": "_docs/29-appendix-p-dotnet-on-linux.md",
+      "line": "^- \\*\\*P/Invoke\\*\\*: call native C libraries directly \\(`libpq`, `librdkafka`, `openssl`\\)\\.$",
+      "terms": [
+        "libpq",
+        "librdkafka"
+      ],
+      "why": ".NET P/Invoke material names real native libraries"
+    },
+    {
+      "path": "lgtm-presentation/text/Designing-Cloud-Native-APIs-DotNet.md",
+      "line": "^P/Invoke \\u2014 call native C libraries directly \\(libpq, librdkafka, openssl\\)\\.$",
+      "terms": [
+        "libpq",
+        "librdkafka"
+      ],
+      "why": "DotNet deck text copy: P/Invoke material names real native libraries"
+    },
+    {
+      "path": "lgtm-presentation/text/Designing-Cloud-Native-APIs-DotNet.md",
+      "line": "^> On Linux the runtime is libcoreclr\\.so, .* P/Invoke into native libraries such as libpq, librdkafka \\(which Confluent\\.Kafka wraps\\) and OpenSSL\\.$",
+      "terms": [
+        "libpq",
+        "librdkafka"
+      ],
+      "why": "DotNet deck text copy: P/Invoke material names real native libraries"
+    },
+    {
+      "path": "lgtm-presentation/text/Designing-Cloud-Native-APIs-DotNet.md",
+      "line": "^C# compiles to CIL bytecode, not native code\\..* performance is identical to C or C\\+\\+\\.$",
+      "terms": [
+        "cpp-lang"
+      ],
+      "why": "DotNet deck text copy: .NET runtime comparison to native code"
+    }
+  ]
+}

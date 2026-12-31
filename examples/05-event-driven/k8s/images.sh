@@ -3,7 +3,7 @@
 # openshift/build-push-images.sh (OpenShift Local). Source it; do not run it.
 # Needs EXAMPLE_DIR (the 05-event-driven directory) and IMAGE_TAG from the caller.
 #
-# 6 languages x 3 services = 18 images, all built with docker so the host BuildKit caches apply.
+# 5 languages x 3 services = 15 images, all built with docker so the host BuildKit caches apply.
 # Names: localhost/cndp-05/<lang>-<svc>:<tag>.
 
 # shellcheck disable=SC2034  # SERVICES is used by the scripts that source this file

@@ -179,7 +179,7 @@ the downstream fails immediately rather than starting work that will be thrown a
 gRPC does this natively with deadlines; for HTTP you carry the remaining budget in a header
 convention like `X-Deadline-Ms` and honour it at each hop.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // examples/26-failure-modes/spring-boot/edge-service: BackendClient.java and EdgeController.java (condensed excerpts)
@@ -277,29 +277,6 @@ async def with_deadline(budget_ms: int = Query(default=1000)):
         return {"error": "deadline_exceeded", "reason": "timed out waiting for backend"}
 ```
 
-```cpp
-// examples/26-failure-modes/cpp/edge-service/src/main.cpp (condensed excerpts)
-// Drogon's async HttpClient: the coroutine suspends while it waits, and the timeout is per call.
-Task<Reply> get_backend(double timeout_s, std::string deadline_ms = {}) {
-    auto client = HttpClient::newHttpClient(g_backend);
-    auto req = HttpRequest::newHttpRequest();
-    req->setPath("/process");
-    if (!deadline_ms.empty()) req->addHeader("X-Deadline-Ms", deadline_ms);   // propagate the budget
-    try {
-        auto resp = co_await client->sendRequestCoro(req, timeout_s);
-        Reply reply;
-        reply.status = static_cast<int>(resp->getStatusCode());
-        if (auto json = resp->getJsonObject()) reply.body = *json;
-        co_return reply;
-    } catch (const HttpException&) {
-        co_return Reply{};   // status 0: timed out or unreachable
-    }
-}
-
-// /with-timeout: co_await get_backend(2.0)
-// /with-deadline: int remaining = budget_ms - 50; ... co_await get_backend(remaining / 1000.0, std::to_string(remaining))
-```
-
 ```go
 // examples/26-failure-modes/go/edge-service/cmd/server/main.go (condensed excerpts)
 // call2s is one backend call that gives up after 2 s; a 5xx comes back as a statusError.
@@ -340,7 +317,7 @@ It applies to **idempotent operations only**: retrying a non-idempotent `POST` w
 idempotency key can double-charge a customer. It is also **always paired with a circuit
 breaker**, so once a dependency is clearly down you stop retrying entirely.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // examples/26-failure-modes/spring-boot/edge-service: BackendClient.java and application.properties (condensed excerpts)
@@ -421,28 +398,6 @@ async def with_retry():
         return {"attempts": attempts, "pattern": "retry-exhausted"}
 ```
 
-```cpp
-// examples/26-failure-modes/cpp/edge-service/src/main.cpp (condensed excerpt)
-// 3 attempts, waits from 100 ms doubling to 2 s with up to 50% jitter; a 5xx or no answer is retried.
-// sleepCoro suspends the handler, so the event-loop thread serves other requests during the wait.
-app().registerHandler("/with-retry", [](HttpRequestPtr) -> Task<HttpResponsePtr> {
-    thread_local std::mt19937 rng{std::random_device{}()};
-    auto wait = 0.1;
-    Reply reply;
-    int attempt = 1;
-    for (;; ++attempt) {
-        reply = co_await get_backend(2.0);
-        if ((reply.status != 0 && reply.status < 500) || attempt == 3) break;
-        co_await sleepCoro(trantor::EventLoop::getEventLoopOfCurrentThread(),
-                           wait + std::uniform_real_distribution<>(0.0, wait * 0.5)(rng));
-        wait = std::min(wait * 2, 2.0);
-    }
-    Json::Value v;
-    v["attempts"] = attempt;
-    co_return json(v);
-}, {Get});
-```
-
 ```go
 // examples/26-failure-modes/go/edge-service/cmd/server/main.go (condensed excerpt)
 // cenkalti/backoff v7: 100 ms doubling to 2 s, each wait randomised by up to 50%, at most 3 tries.
@@ -481,7 +436,7 @@ Two details are crucial: **one breaker per dependency** (never a single global b
 **pair it with a fallback** so an open breaker degrades gracefully rather than just erroring
 faster.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // examples/26-failure-modes/spring-boot/edge-service: BackendClient.java and application.properties (condensed excerpts)
@@ -577,36 +532,6 @@ async def with_breaker():
     except httpx.TransportError:
         reason = "upstream_unreachable"
     return {"source": "fallback", "reason": reason, "breaker": breaker.current_state}
-```
-
-```cpp
-// examples/26-failure-modes/cpp/edge-service/src/main.cpp (condensed excerpt)
-// No maintained C++ resilience library is on ConanCenter, so the breaker is written here.
-class CircuitBreaker {
-public:
-    bool allow() {
-        std::lock_guard lock(mtx_);
-        if (state_ == "open" && Clock::now() - opened_at_ >= kResetTimeout) {
-            state_ = "half-open";
-            successes_ = 0;
-        }
-        return state_ != "open";
-    }
-    void record_success() {
-        std::lock_guard lock(mtx_);
-        failures_ = 0;
-        if (state_ == "half-open" && ++successes_ >= kTrialSuccesses) state_ = "closed";
-    }
-    void record_failure() {
-        std::lock_guard lock(mtx_);
-        if (state_ == "half-open" || ++failures_ >= kThreshold) {   // 5 in a row, or a failed trial
-            state_ = "open";
-            opened_at_ = Clock::now();
-            failures_ = 0;
-        }
-    }
-    // kThreshold = 5, kTrialSuccesses = 2, kResetTimeout = 10s
-};
 ```
 
 ```go
@@ -759,14 +684,14 @@ throttling), the Istio traffic-management docs, and the metastable-failures rese
 ## Build, run, observe
 
 ```bash
-cd examples/26-failure-modes/python     # or any of the six language stacks
+cd examples/26-failure-modes/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running stack (22/22 in
-each of the six languages), asserting timeout behaviour, retry exhaustion, the circuit breaker
+each of the five languages), asserting timeout behaviour, retry exhaustion, the circuit breaker
 moving closed to open to recovered with a fallback, deadline-budget propagation across a
 two-hop chain, the bulkhead's concurrency limit, and a full bulkhead refusing overflow with 429
 and admitting again once calls finish.

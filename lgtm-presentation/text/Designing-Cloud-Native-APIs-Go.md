@@ -6,9 +6,7 @@ Source: Designing-Cloud-Native-APIs-Go.pptx · 282 slides
 
 From principles to a running system on Kubernetes — communication, composition, data, events, and the platform that governs them.
 
-Robert Sedor
-
-Chief Architect, Application Development
+PatternCatalyst
 
 > Welcome and framing. This is a working architect's tour of designing cloud-native APIs — not a survey of buzzwords. Set expectations: we build one realistic system (five services and a gateway) and re-examine it from twelve angles, then the appendices go deep on protocols, versioning, WebSockets, sagas, errors, caching, failure modes and API testing, and run Example 05 on minikube. Tell the audience the whole deck is a reference they can keep. Mention the running stack up front: Go 1.27.2 with net/http, gRPC, GraphQL, Kafka, Kubernetes.
 
@@ -1012,7 +1010,7 @@ App mints a scoped, time-bound token; client uses it directly against the resour
 
 p. 64
 
-> The valet key pattern: instead of streaming a large file through your application, the application mints a scoped, time-bound, operation-restricted token (a 'valet key') and the client uses it to interact directly with the storage system. Pros: dramatically less data through the application (memory, bandwidth, latency); no long-lived credentials at the client; no app-side credential to leak; the token can expire and be revoked. Cons: requires the storage side to validate tokens; the token's permissions and TTL must be carefully scoped — a leaked token still has its window. Every implementation has the same shape: sign the operation, the object key and the expiry with a key the storage side can check. Example 12 mints and verifies such a ticket in the service itself (HMAC-SHA256, an HS256 JWT in Go and C++), and most object stores, open-source ones included, accept signed URLs of the same shape. The code shows the pattern in the service's language.
+> The valet key pattern: instead of streaming a large file through your application, the application mints a scoped, time-bound, operation-restricted token (a 'valet key') and the client uses it to interact directly with the storage system. Pros: dramatically less data through the application (memory, bandwidth, latency); no long-lived credentials at the client; no app-side credential to leak; the token can expire and be revoked. Cons: requires the storage side to validate tokens; the token's permissions and TTL must be carefully scoped — a leaked token still has its window. Every implementation has the same shape: sign the operation, the object key and the expiry with a key the storage side can check. Example 12 mints and verifies such a ticket in the service itself (HMAC-SHA256, an HS256 JWT in Go), and most object stores, open-source ones included, accept signed URLs of the same shape. The code shows the pattern in the service's language.
 
 ## [078] SECURITY · VALET KEY · Valet key — scoped, time-bound, op-restricted (sldId 333)
 
@@ -2277,7 +2275,7 @@ p. 142
 
 > The platform half of the contract, the same in every language. terminationGracePeriodSeconds is the total budget: it must exceed the preStop sleep plus the worst-case drain plus a buffer. The readiness probe's periodSeconds times failureThreshold sets how fast Kubernetes stops routing after the service reports not ready, about ten seconds here, which the preStop sleep should cover.
 >
-> Readiness points at /readyz, which returns 503 from the moment SIGTERM arrives. Liveness points at /healthz, which keeps answering during the drain, so the kubelet does not restart a pod that is shutting down cleanly. The examples expose both endpoints in all six languages.
+> Readiness points at /readyz, which returns 503 from the moment SIGTERM arrives. Liveness points at /healthz, which keeps answering during the drain, so the kubelet does not restart a pod that is shutting down cleanly. The examples expose both endpoints in all five languages.
 >
 > The preStop sleep looks crude, but it is the practical fix for the asynchronous-deregistration race: align it with the probe timing rather than picking an arbitrary number.
 
@@ -2634,7 +2632,7 @@ p. 163
 
 > The in-app routing pattern in Go, composed from small pieces. Requests arrive over REST (or WebSocket, or Kafka) at a net/http handler, which gathers any extra context in an enrich step, asks the Lua ruleset for destinations through gopher-lua, and dispatches the result with a franz-go producer or an HTTP client.
 >
-> gopher-lua is a Lua virtual machine written in Go; the ruleset is a Lua script that domain experts edit. It is the same ruleset the C++ deck loads with sol2. The routing logic lives in the script, separate from the dispatcher, and changes without redeploying the service.
+> gopher-lua is a Lua virtual machine written in Go; the ruleset is a Lua script that domain experts edit. The routing logic lives in the script, separate from the dispatcher, and changes without redeploying the service.
 
 ## [188] APPENDIX I · L7 ROUTING · The rules, externalised: gopher-lua (Lua) (sldId 443)
 
@@ -3725,7 +3723,7 @@ O
 
 Postman collections as an automated gate on Docker Engine
 
-> This appendix turns the Postman collections the team already pokes at by hand into an automated test gate, using Newman, Postman's command-line runner. It is a deep-dive you keep open when you are wiring API tests into CI. The key idea that makes it cheap: Newman tests the API as a black box over HTTP, so one collection is the conformance suite for every implementation in the book, and the only language-specific step is bringing the service under test up. The arc: why Newman, the anatomy of a collection, one collection against six backends, running it and shaping the output, data-driven cases, the CI gate on Docker Engine, and where Newman sits in the test pyramid.
+> This appendix turns the Postman collections the team already pokes at by hand into an automated test gate, using Newman, Postman's command-line runner. It is a deep-dive you keep open when you are wiring API tests into CI. The key idea that makes it cheap: Newman tests the API as a black box over HTTP, so one collection is the conformance suite for every implementation in the book, and the only language-specific step is bringing the service under test up. The arc: why Newman, the anatomy of a collection, one collection against five backends, running it and shaping the output, data-driven cases, the CI gate on Docker Engine, and where Newman sits in the test pyramid.
 
 ## [262] APPENDIX O · API TESTING · Why Newman (sldId 517)
 
@@ -3777,7 +3775,7 @@ Assertions run after the response; the saved order_id chains into later requests
 
 > Here is a request that creates an order and asserts on the result. The test block asserts a 201 Created, parses the body, asserts it carries an id, and stores that id in a collection variable so a later request - fetch, cancel, or pay for the order - can use it. Beyond status codes, a test can validate the response shape against a JSON Schema, which is how you turn the metadata and error-format work from earlier appendices into an enforced contract: assert that an error body matches the Problem Details schema rather than checking exact strings, so the test stays stable as data changes but still catches a removed field or a wrong type.
 
-## [265] APPENDIX O · API TESTING · One collection, six backends (sldId 520)
+## [265] APPENDIX O · API TESTING · One collection, five backends (sldId 520)
 
 p. 236
 
@@ -3797,9 +3795,9 @@ go run ./cmd/order-service &       # http://localhost:8080
 newman run orders.postman_collection.json -e local.postman_environment.json
 ```
 
-Only this step is language-specific; the Newman command is identical for all six.
+Only this step is language-specific; the Newman command is identical for all five.
 
-> The only per-language step is starting the service. Each implementation exposes the same HTTP API on the same port, so the base URL in the environment file is identical and the Newman command that follows does not change. That is the point of black-box testing: bring up Spring Boot, Quarkus, .NET, Python, C++ or Go, and run the same collection against it. In CI the services start with docker compose up -d --build --wait instead of a foreground command; locally, a background process and a newman run is the fastest loop.
+> The only per-language step is starting the service. Each implementation exposes the same HTTP API on the same port, so the base URL in the environment file is identical and the Newman command that follows does not change. That is the point of black-box testing: bring up Spring Boot, Quarkus, .NET, Python or Go, and run the same collection against it. In CI the services start with docker compose up -d --build --wait instead of a foreground command; locally, a background process and a newman run is the fastest loop.
 
 ## [267] APPENDIX O · API TESTING · Running Newman & shaping output (sldId 522)
 
@@ -3888,14 +3886,14 @@ the API/contract tier: on top of unit tests, under a thin end-to-end layer
 p. 243
 
 - Treat the Postman collection as the executable specification - Newman runs it headlessly to guard every change.
-- One collection is the conformance suite for all six implementations: Newman tests over HTTP, as a black box.
+- One collection is the conformance suite for all five implementations: Newman tests over HTTP, as a black box.
 - Validate response shape against a schema, not just status codes; drive edge cases from data, not duplicated requests.
 - Assert the failure paths - 401, 403, 409/422, 429, idempotency - as carefully as the happy path.
 - Gate CI on plain Docker Engine so the build fails on a broken contract; keep Newman in the API/contract tier.
 
 References: Postman docs & Newman CLI docs (reporters, --iteration-data, --bail) · Postman Learning Center (pm API, JSON-schema validation).
 
-> Close on the imperatives. Treat the Postman collection as the executable specification of your API, and let Newman run it headlessly so the same assertions guard every change. Because Newman tests over HTTP, one collection is the conformance suite for all six implementations. Validate response shape against a schema, not just status codes; drive edge cases from data rather than duplicated requests; and assert the failure paths as carefully as the happy path. Wire it into CI on plain Docker Engine so the build fails on a broken contract, and keep Newman in its lane: the API/contract tier, on top of unit tests and under a thin end-to-end layer. The references are the Postman documentation and the Newman command-line documentation, and the Postman Learning Center guides on writing tests with the pm API and on JSON-schema validation.
+> Close on the imperatives. Treat the Postman collection as the executable specification of your API, and let Newman run it headlessly so the same assertions guard every change. Because Newman tests over HTTP, one collection is the conformance suite for all five implementations. Validate response shape against a schema, not just status codes; drive edge cases from data rather than duplicated requests; and assert the failure paths as carefully as the happy path. Wire it into CI on plain Docker Engine so the build fails on a broken contract, and keep Newman in its lane: the API/contract tier, on top of unit tests and under a thin end-to-end layer. The references are the Postman documentation and the Newman command-line documentation, and the Postman Learning Center guides on writing tests with the pm API and on JSON-schema validation.
 
 ## [273] Example 05 on minikube (sldId 528)
 
@@ -3903,7 +3901,7 @@ R
 
 The same services and the same verify.sh on a single-node Kubernetes cluster
 
-> Appendix R takes Example 05, the event-driven fan-out, from docker compose to a single-node Kubernetes cluster on minikube, in all six languages, and records what changed. Compose proves the code; a cluster adds questions compose never asks: where configuration and credentials live, how a service finds a broker that an operator manages, what restarts a process that exits, and how a request from the host reaches a pod.
+> Appendix R takes Example 05, the event-driven fan-out, from docker compose to a single-node Kubernetes cluster on minikube, in all five languages, and records what changed. Compose proves the code; a cluster adds questions compose never asks: where configuration and credentials live, how a service finds a broker that an operator manages, what restarts a process that exits, and how a request from the host reaches a pod.
 >
 > The arc: the runtime, the topology, the compose-to-Kubernetes mapping, one overlay per language, how images get into the node, how to run it, and the recorded results.
 
@@ -3912,7 +3910,7 @@ The same services and the same verify.sh on a single-node Kubernetes cluster
 p. 244
 
 - Compose proves the code; a cluster adds configuration, credentials, discovery, restarts and ingress.
-- Scope: Example 05 (event-driven fan-out), three services, all six languages, one node.
+- Scope: Example 05 (event-driven fan-out), three services, all five languages, one node.
 - One Kafka broker, one Postgres instance, no service mesh: a local topology, not production.
 - The contract carries over: Service names, the Secret, environment variables, the health endpoint.
 - The same verify.sh runs against compose and the cluster: ten checks per language.
@@ -4003,7 +4001,7 @@ p. 249
 
 docker build on the host, minikube image load into the node; pods never pull
 
-> The cluster does not build images. Each service is built on the host with docker build, which keeps the host's BuildKit caches (a cold C++ build takes about half an hour), then copied into the node's containerd store with minikube image load.
+> The cluster does not build images. Each service is built on the host with docker build, which keeps the host's BuildKit caches, then copied into the node's containerd store with minikube image load.
 >
 > The Deployments set imagePullPolicy: Never, so a missing image fails fast with ErrImageNeverPull instead of trying a registry that does not have it. Tags are always v1; nothing uses latest.
 
@@ -4019,7 +4017,7 @@ k8s/setup-profile.sh        # create cndp-k8s; check the published ports
 k8s/build-images.sh go      # docker build, then minikube image load
 k8s/deploy.sh go            # Strimzi, Kafka, Postgres, LGTM, then the overlay
 RUNTIME=kubernetes BASE=http://127.0.0.1:30080 ./verify.sh
-# all six languages, a fresh namespace for each
+# all five languages, a fresh namespace for each
 OUT=/tmp/cndp-k8s-matrix k8s/verify-matrix.sh
 # clean up: the namespace, the Strimzi release and its CRDs; then stop the profile
 k8s/teardown.sh --operator
@@ -4038,8 +4036,8 @@ With RUNTIME=kubernetes, verify.sh runs its container checks through kubectl exe
 
 p. 251
 
-- 10 passed, 0 failed in all six languages (Fedora 44, Docker Engine 29.8.2, minikube v1.39.0).
-- Spring Boot 361 s · Quarkus 135 s · .NET 134 s · Python 116 s · C++ 103 s · Go 104 s.
+- 10 passed, 0 failed in all five languages (Fedora 44, Docker Engine 29.8.2, minikube v1.39.0).
+- Spring Boot 361 s · Quarkus 135 s · .NET 134 s · Python 116 s · Go 104 s.
 - Tempo received traces from order-service, shipping-consumer and notification-consumer in every language.
 - shipping-consumer scaled to 0: no shipment; back to 1: the group resumes from its committed offset.
 - Stop the profile before starting compose or another cluster; the scripts refuse to run alongside them.

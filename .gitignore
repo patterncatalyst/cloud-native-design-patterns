@@ -13,7 +13,6 @@ build/
 __pycache__/
 *.pyc
 .venv/
-CMakeUserPresets.json
 
 # Go binaries that `go build ./...` writes into a module root (a stray build once committed them)
 /examples/01-cloud-native-principles/go/server
@@ -38,3 +37,8 @@ CMakeUserPresets.json
 /examples/26-failure-modes/go/backend-service/server
 /examples/26-failure-modes/go/edge-service/server
 /examples/27-feature-flags/go/flag-service/server
+
+# Local tooling state
+Gemfile.lock
+.claude/
+.gomodcache/

@@ -104,7 +104,7 @@ Two factors dominate the code you write: **config from the environment**
 (factor III) and **health and readiness probes** the platform calls. Here it is
 in each stack: pick your tab.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // application.yaml (excerpt), examples/01-cloud-native-principles/spring-boot
@@ -216,31 +216,6 @@ async def readyz():
     return {"status": "ready", "checks": {"database": "ok"}}
 ```
 
-```cpp
-// main.cpp (excerpt), examples/01-cloud-native-principles/cpp; conan.lock pins every library
-using Callback = std::function<void(const HttpResponsePtr&)>;
-const char* env(const char* name, const char* fallback) {   // config from env, factor III
-  const char* v = std::getenv(name);  return v ? v : fallback;   // unset: the default
-}
-int main() {
-  g_version = env("SERVICE_VERSION", "1.0.0");
-  g_pool = std::make_unique<cndp::PgPool>(
-      env("PG_CONNINFO", "postgresql://appuser:apppass@postgres:5432/appdb"),
-      std::atoi(env("PG_POOL_SIZE", "4")));
-  app().registerHandler("/healthz", [](const HttpRequestPtr&, Callback&& cb) {
-    Json::Value j;  j["status"] = "ok";  cb(HttpResponse::newHttpJsonResponse(j));  // liveness
-  }, {Get});
-  app().registerHandler("/readyz", [](const HttpRequestPtr&, Callback&& cb) {
-    const bool db_ok = db_ready();             // SELECT 1 via the libpq pool (retry elided)
-    Json::Value j;  j["status"] = db_ok ? "ready" : "down";
-    auto resp = HttpResponse::newHttpJsonResponse(j);
-    if (!db_ok) resp->setStatusCode(k503ServiceUnavailable);   // down: out of rotation
-    cb(resp);
-  }, {Get});
-  app().addListener("0.0.0.0", 8080).run();    // factor VII: port binding
-}
-```
-
 ```go
 // main.go (excerpt), examples/01-cloud-native-principles/go: config from env, two probes
 func (s *Server) handleHealthz(w http.ResponseWriter, r *http.Request) {
@@ -272,7 +247,7 @@ The same two ideas appear in every tab:
    Quarkus resolve their datasource URL and `service.version` from environment
    variables, .NET reads `ConnectionStrings__Default` through its configuration
    (env vars override `appsettings.json`), Python binds a `BaseSettings` class to env
-   vars, and C++ and Go read `std::getenv` and `os.Getenv`. One
+   vars, and Go reads `os.Getenv`. One
    image, many environments: factor III, and the thing that lets the same
    artifact run in dev, staging, and production unchanged.
 2. **Two probes, not one.** *Liveness* answers "is the process up?" If it fails,
@@ -283,7 +258,7 @@ The same two ideas appear in every tab:
    **status code**, not the body: Kubernetes counts any answer from 200 to 399 as
    ready, so `/readyz` answers `503` (with `"status": "down"` in the body for
    people) when the database is unreachable. Every tab writes the two handlers by
-   hand, as the examples do, so all six languages serve the same paths and bodies;
+   hand, as the examples do, so all five languages serve the same paths and bodies;
    Spring Boot Actuator, SmallRye Health and ASP.NET Core health checks are the
    framework routes to the same pair, and Kubernetes calls them the same way.
 
@@ -293,14 +268,14 @@ plumbing. Those are the right column of Figure 1.3: the platform's job.
 ## Build, run, observe
 
 ```bash
-cd examples/01-cloud-native-principles/python     # or any of the six language stacks
+cd examples/01-cloud-native-principles/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running stack (13/13 in
-each of the six languages), asserting the service reports its name, version and config
+each of the five languages), asserting the service reports its name, version and config
 source from the environment (Factor III), liveness stays `200` while readiness flips from
 `200` to `503` and back as Postgres is stopped and restarted, and a CRUD round trip
 (create an order, list it back) succeeds while the database is up.

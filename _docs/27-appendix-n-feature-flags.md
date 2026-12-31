@@ -73,7 +73,7 @@ unreachable (a flag-system outage must never take the application down), and the
 the backend. The evaluation *context* carries the targeting inputs (a stable targeting key plus
 attributes like plan and region) that the rules act on.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // pom.xml: dev.openfeature:sdk, dev.openfeature.contrib.providers:flagd
@@ -164,27 +164,6 @@ async def checkout(cart: Cart, x_user: str = Header()):
         attributes={"plan": cart.plan, "region": cart.region})
     use_new = flags.get_boolean_value("new-checkout", False, ctx)  # default off
     return await (new_checkout(cart) if use_new else legacy_checkout(cart))
-```
-
-```cpp
-// flag-service (excerpt): flagd's gRPC ResolveBoolean, called with grpc++
-bool FlagdClient::evaluateBoolean(const std::string& flagKey, bool defaultValue,
-                                  const std::string& targetingKey,
-                                  const std::string& plan) {
-  flagd::evaluation::v1::ResolveBooleanRequest request;
-  request.set_flag_key(flagKey);
-  auto* fields = request.mutable_context()->mutable_fields();
-  (*fields)["targetingKey"].set_string_value(targetingKey);   // sticky bucketing
-  if (!plan.empty()) (*fields)["plan"].set_string_value(plan);
-  flagd::evaluation::v1::ResolveBooleanResponse response;
-  grpc::ClientContext ctx;
-  ctx.set_deadline(std::chrono::system_clock::now() + std::chrono::milliseconds(800));
-  auto status = grpc::internal::BlockingUnaryCall(
-      channel_.get(), method_, &ctx, request, &response);
-  return status.ok() ? response.value() : defaultValue;      // flagd down: default
-}
-// POST /checkout
-bool useNew = flagdClient->evaluateBoolean("new-checkout", false, user, plan);
 ```
 
 ```go
@@ -278,7 +257,7 @@ dependency in a flag so it can be disabled instantly without a deploy. It is the
 complement to the circuit breaker from the Failure Modes appendix: the breaker
 trips automatically on errors; the kill switch is flipped by a person.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // Ops kill-switch — default TRUE (fail open): the feature stays on unless killed.
@@ -313,18 +292,6 @@ async def recommend(user_id: str) -> Recommendations:
     if not flags.get_boolean_value("recommendations-enabled", True, ctx(user_id)):
         return Recommendations.empty()           # degrade gracefully
     return await recommendation_client.fetch(user_id)   # pairs with a breaker
-```
-
-```cpp
-// ops kill switch: default true (fail open), on unless an operator turns it off
-bool enabled = flagdClient->evaluateBoolean("recommendations-enabled", true, user);
-if (!enabled) {
-  response["recommendations"] = Json::Value(Json::arrayValue);  // page still renders
-  response["reason"] = "killed";
-} else {
-  response["recommendations"] = live_recommendations(user);  // with a circuit breaker
-  response["reason"] = "live";
-}
 ```
 
 ```go

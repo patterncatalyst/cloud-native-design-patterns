@@ -186,14 +186,14 @@ experts own, separate from the dispatcher, and changes without redeploying the s
 
 {% include excalidraw.html
    file="22-business-rule-routing"
-   alt="Routing by business rules inside the service. Inputs from REST, WebSocket, or Kafka reach an in-service router that enriches the order with context, evaluates an externalised ruleset in a rule engine (Drools, NRules or durable-rules, all forward chaining; Lua in C++ and Go), and dynamically dispatches to a list of destinations. The router fans out to service A on a Kafka topic, service B over HTTP, and a DLQ/audit topic. The rule engine sits beside the router and is consulted per request."
+   alt="Routing by business rules inside the service. Inputs from REST, WebSocket, or Kafka reach an in-service router that enriches the order with context, evaluates an externalised ruleset in a rule engine (Drools, NRules or durable-rules, all forward chaining; Lua in Go), and dynamically dispatches to a list of destinations. The router fans out to service A on a Kafka topic, service B over HTTP, and a DLQ/audit topic. The rule engine sits beside the router and is consulted per request."
    caption="Figure I.6: When routing depends on a business rule, the service's router evaluates an externalised ruleset and dispatches to services A, B, or a DLQ" %}
 
 Each ecosystem composes this from its own rule engine (a Rete forward-chaining engine in
 most cases) feeding a small dispatcher. First the **ruleset**, read as a set of "when … then …"
 statements that set a list of destinations:
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // orders.drl  —  edited by domain experts, not developers (Drools)
@@ -309,34 +309,8 @@ with ruleset("orders"):
 ```
 
 ```lua
--- orders_rules.lua  —  edited by domain experts, not developers (sol2 + Lua)
--- Each rule appends destinations; the dispatcher fans out.
-function route(order, ctx)
-  local dests = {}
-
-  -- high-value VIP orders
-  if order.amount_cents > 50000 and ctx.tier == "VIP" then
-    table.insert(dests, "kafka:orders.priority")
-    table.insert(dests, "http:notify-vip")
-  end
-
-  -- European orders -> EU region
-  if order.region == "EU" then
-    table.insert(dests, "kafka:orders.eu")
-  end
-
-  -- catch-all
-  if #dests == 0 then
-    table.insert(dests, "kafka:orders.default")
-  end
-  return dests
-end
-```
-
-```lua
--- orders_rules.lua  —  the SAME externalised DSL; Go loads it via gopher-lua.
--- Neither C++ nor Go has a native durable-rules-class engine, so both embed Lua;
--- this is byte-for-byte the C++/sol2 tab — one ruleset, two host languages.
+-- orders_rules.lua: the externalised ruleset that domain experts edit (gopher-lua).
+-- Go has no native durable-rules-class engine, so it embeds Lua.
 function route(order, ctx)
   local dests = {}
   if order.amount_cents > 50000 and ctx.tier == "VIP" then
@@ -358,7 +332,7 @@ ruleset, and fan out to each destination over the right transport. The `kafka:` 
 prefix on each destination is a tiny convention that lets one ruleset drive multiple
 transports.
 
-{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|C++|Go" %}
+{% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
 
 ```java
 // Camel route in Spring Boot, calling Drools (camel-spring-boot + drools starters)
@@ -471,35 +445,6 @@ async def route(order: dict,
         elif proto == "http":
             await http.post(target, json=order)
     return {"routed_to": fact["where_to"]}
-```
-
-```cpp
-{% raw %}// dispatcher.cpp — Drogon controller + sol2 + librdkafka
-#include <sol/sol.hpp>
-#include <drogon/HttpController.h>
-class Router {                                // process-scoped
-  sol::state lua_;
- public:
-  Router() {
-    lua_.open_libraries(sol::lib::base, sol::lib::table);
-    lua_.script_file("/etc/orders/rules.lua");  // load DSL
-  }
-  std::vector<std::string> evaluate(const Order& o, const Ctx& c) {
-    return lua_["route"](o, c);              // call route()
-  }
-} router;
-
-Task<> Orders::route(HttpRequestPtr req, auto cb) {
-  auto order = parse<OrderIn>(req);
-  auto ctx   = co_await enrich(order);        // DB / HTTP
-  auto dests = router.evaluate(order, ctx);   // rules
-  for (const auto& dest : dests) {            // fan-out
-    auto [proto, target] = split(dest, ':');
-    if (proto == "kafka") produce_to(*producer_, target, order.id, to_json(order));
-    else if (proto == "http") co_await http_.post(target, order);
-  }
-  cb(json_response({{"routed_to", dests}}));
-}{% endraw %}
 ```
 
 ```go
@@ -668,14 +613,14 @@ through GitOps, watch certificate rotation, and load-test the failure paths.
 ## Build, run, observe
 
 ```bash
-cd examples/22-l7-routing/python     # or any of the six language stacks
+cd examples/22-l7-routing/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running stack (15/15 in
-each of the six languages), asserting Envoy's weighted traffic split and header-based routing
+each of the five languages), asserting Envoy's weighted traffic split and header-based routing
 override, the in-app router sending VIP orders to `orders.priority` and ordinary orders to
 `orders.default`, and that changing the routing ruleset takes effect without a redeploy.
 
