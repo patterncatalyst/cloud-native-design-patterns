@@ -4,9 +4,9 @@ Three security patterns — sidecar trust (mTLS header check), valet key (HMAC-s
 
 ## Framework & libraries
 
-- **Framework**: Quarkus 3.40.1 LTS (RESTEasy Reactive + Jackson)
+- **Framework**: Quarkus 3.40.2.1 LTS (RESTEasy Reactive + Jackson)
 - **Libraries**: quarkus-rest, quarkus-rest-jackson, quarkus-smallrye-fault-tolerance for the bulkhead (no Quarkus Security: the sidecar-trust and valet-key patterns are written in the service)
-- **Container base**: `registry.access.redhat.com/ubi10/openjdk-25:1.24-15` (build), `registry.access.redhat.com/ubi10/openjdk-25-runtime:1.24-15` (runtime)
+- **Container base**: `registry.access.redhat.com/ubi10/openjdk-25:1.24-47` (build), `registry.access.redhat.com/ubi10/openjdk-25-runtime:1.24-47` (runtime)
 
 ## Run
 

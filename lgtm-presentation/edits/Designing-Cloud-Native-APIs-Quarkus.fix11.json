@@ -1,0 +1,18 @@
+{
+ "ops": [
+  {
+   "op": "replace",
+   "scope": "both",
+   "find": "on Quarkus 3.40.1 (LTS, Java 25) — not a survey of buzzwords.",
+   "repl": "on Quarkus 3.40.2.1 (LTS, Java 25).",
+   "expect": 1
+  },
+  {
+   "op": "replace",
+   "scope": "both",
+   "find": "3.40.1",
+   "repl": "3.40.2.1",
+   "expect": 1
+  }
+ ]
+}

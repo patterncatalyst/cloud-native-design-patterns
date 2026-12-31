@@ -1,6 +1,6 @@
 # Example 06 — Stream Processing (Quarkus)
 
-Quarkus 3.40.1 LTS implementation demonstrating windowed stream aggregation with Kafka.
+Quarkus 3.40.2.1 LTS implementation demonstrating windowed stream aggregation with Kafka.
 
 ## Services
 
@@ -19,7 +19,7 @@ Quarkus 3.40.1 LTS implementation demonstrating windowed stream aggregation with
 
 ## Stack
 
-- Quarkus 3.40.1 LTS
+- Quarkus 3.40.2.1 LTS
 - UBI10 + OpenJDK 25
 - PostgreSQL (orders table)
 - Kafka (order.placed, revenue.by-merchant topics)

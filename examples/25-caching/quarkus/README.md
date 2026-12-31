@@ -4,9 +4,9 @@ Six caching patterns in one service — cache-aside, read-through, write-through
 
 ## Framework & libraries
 
-- **Framework**: Quarkus 3.40.1 LTS (Quarkus REST, Hibernate ORM with Panache, Redis Client, Redis Cache, Scheduler, SmallRye Health)
+- **Framework**: Quarkus 3.40.2.1 LTS (Quarkus REST, Hibernate ORM with Panache, Redis Client, Redis Cache, Scheduler, SmallRye Health)
 - **Libraries**: quarkus-redis-client, quarkus-jdbc-postgresql
-- **Container base**: `registry.access.redhat.com/ubi10/openjdk-25:1.24-15` (build), `registry.access.redhat.com/ubi10/openjdk-25-runtime:1.24-15` (runtime)
+- **Container base**: `registry.access.redhat.com/ubi10/openjdk-25:1.24-47` (build), `registry.access.redhat.com/ubi10/openjdk-25-runtime:1.24-47` (runtime)
 
 ## Run
 

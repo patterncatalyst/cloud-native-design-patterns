@@ -1,6 +1,6 @@
 # Example 02 — Communications (Quarkus)
 
-Quarkus 3.40.1 LTS implementation demonstrating REST, GraphQL, gRPC, and Kafka.
+Quarkus 3.40.2.1 LTS implementation demonstrating REST, GraphQL, gRPC, and Kafka.
 
 ## Services
 
@@ -18,7 +18,7 @@ Quarkus 3.40.1 LTS implementation demonstrating REST, GraphQL, gRPC, and Kafka.
 
 ## Stack
 
-- Quarkus 3.40.1 LTS
+- Quarkus 3.40.2.1 LTS
 - UBI10 + OpenJDK 25
 - PostgreSQL (orders table)
 - Kafka (order.placed events)

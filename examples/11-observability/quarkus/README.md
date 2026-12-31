@@ -1,6 +1,6 @@
 # Example 11 — Observability (Quarkus)
 
-Quarkus 3.40.1 LTS implementation demonstrating distributed tracing, custom metrics, and correlated logging.
+Quarkus 3.40.2.1 LTS implementation demonstrating distributed tracing, custom metrics, and correlated logging.
 
 ## Services
 
@@ -25,7 +25,7 @@ Quarkus 3.40.1 LTS implementation demonstrating distributed tracing, custom metr
 
 ## Stack
 
-- Quarkus 3.40.1 LTS
+- Quarkus 3.40.2.1 LTS
 - UBI10 + OpenJDK 25
 - PostgreSQL (orders, notifications tables)
 - Kafka (order.placed topic)
