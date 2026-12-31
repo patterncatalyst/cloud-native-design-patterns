@@ -173,10 +173,7 @@ func placeOrder(w http.ResponseWriter, r *http.Request) {
 Every tab does two things: turn on auto-instrumentation for the frameworks (one
 line of config, or a builder chain in .NET), and add **one** manual span around the
 business operation: `reserve_stock`. The plumbing spans (HTTP in, gRPC out, Kafka
-publish) need no code; the domain span is the bit only you can write. The one
-exception is C++: there is no auto-instrumentation for Drogon or
-`librdkafka`, so you add a request-scoped middleware span by hand. The
-chapter says so rather than pretending the agent exists.
+publish) need no code; the domain span is the bit only you can write.
 
 ## The other two signals, in code
 
@@ -386,14 +383,14 @@ for the boring majority you sample down.
 ## Build, run, observe
 
 ```bash
-cd examples/11-observability/python     # or any of the six language stacks
+cd examples/11-observability/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running
-stack (10/10 in each of the six languages), asserting: the order-service health
+stack (10/10 in each of the five languages), asserting: the order-service health
 check; an order placed over REST returns `201` and reaches `confirmed` status
 (stock reserved via gRPC); the `trace_id` logged by order-service is correlated
 with the request; that trace is found in Tempo with order-service spans; the

@@ -521,7 +521,7 @@ client at all**.
 
 Three things fall out of that split. **Polyglot**: the business service can be in any
 language, because the sidecar speaks the broker and the service only speaks a local
-gRPC contract (which is why this book's six languages integrate identically).
+gRPC contract (which is why this book's five languages integrate identically).
 **Cross-cutting concerns are centralized**: schema, serde, retry, dead-lettering, and
 tracing live in one audited place instead of being re-implemented per service. And
 **business logic stays pure**: testable with no broker, since publishing is just a
@@ -763,9 +763,7 @@ func aggregate(ctx goka.Context, msg any) {
 
 On the ecosystem side, Kafka Streams (Spring, Quarkus), its .NET port Streamiz, and
 Python's faust-streaming give you the state store and its changelog as first-class `KTable` / `Table`
-abstractions; Go's **goka** does the same with a group table; and in C++, with no such
-framework, you keep the store and mirror writes to a compacted topic by hand: more code,
-the identical pattern.
+abstractions; Go's **goka** does the same with a group table.
 
 ## State that doesn't depend on event order
 
@@ -1179,14 +1177,14 @@ history. Spend that trade where it pays, and avoid it in the few places it doesn
 ## Build, run, observe
 
 ```bash
-cd examples/05-event-driven/python     # or any of the six language stacks
+cd examples/05-event-driven/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running stack (10/10 in
-each of the six languages), asserting a placed order publishes to `order.placed`, both the
+each of the five languages), asserting a placed order publishes to `order.placed`, both the
 `shipping-group` and `notification-group` consumer groups exist and each independently
 writes its own row for the order (fan-out, not round-robin), and replaying the same event
 through the topic does not create a second shipment or notification row (idempotent

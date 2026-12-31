@@ -655,14 +655,14 @@ Every pattern is a trade, so the cost line matters as much as the benefit:
 ## Build, run, observe
 
 ```bash
-cd examples/12-security/python     # or any of the six language stacks
+cd examples/12-security/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running
-stack (18/18 in each of the six languages), asserting: `/healthz` bypasses the
+stack (18/18 in each of the five languages), asserting: `/healthz` bypasses the
 identity check; a request with no `X-Forwarded-Client-Cert` is refused with
 `403` and a "no validated identity" body, while a request carrying the header
 succeeds with `201` and echoes back the sidecar identity and the JWT subject

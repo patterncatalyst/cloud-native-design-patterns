@@ -247,7 +247,7 @@ The same two ideas appear in every tab:
    Quarkus resolve their datasource URL and `service.version` from environment
    variables, .NET reads `ConnectionStrings__Default` through its configuration
    (env vars override `appsettings.json`), Python binds a `BaseSettings` class to env
-   vars, and C++ and Go read `std::getenv` and `os.Getenv`. One
+   vars, and Go reads `os.Getenv`. One
    image, many environments: factor III, and the thing that lets the same
    artifact run in dev, staging, and production unchanged.
 2. **Two probes, not one.** *Liveness* answers "is the process up?" If it fails,
@@ -258,7 +258,7 @@ The same two ideas appear in every tab:
    **status code**, not the body: Kubernetes counts any answer from 200 to 399 as
    ready, so `/readyz` answers `503` (with `"status": "down"` in the body for
    people) when the database is unreachable. Every tab writes the two handlers by
-   hand, as the examples do, so all six languages serve the same paths and bodies;
+   hand, as the examples do, so all five languages serve the same paths and bodies;
    Spring Boot Actuator, SmallRye Health and ASP.NET Core health checks are the
    framework routes to the same pair, and Kubernetes calls them the same way.
 
@@ -268,14 +268,14 @@ plumbing. Those are the right column of Figure 1.3: the platform's job.
 ## Build, run, observe
 
 ```bash
-cd examples/01-cloud-native-principles/python     # or any of the six language stacks
+cd examples/01-cloud-native-principles/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running stack (13/13 in
-each of the six languages), asserting the service reports its name, version and config
+each of the five languages), asserting the service reports its name, version and config
 source from the environment (Factor III), liveness stays `200` while readiness flips from
 `200` to `503` and back as Postgres is stopped and restarted, and a CRUD round trip
 (create an order, list it back) succeeds while the database is up.

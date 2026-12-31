@@ -243,7 +243,7 @@ moves appear:
 
 1. **Open one local transaction.** `@Transactional` in Spring and Quarkus, an
    explicit `BeginTransactionAsync` in .NET, an `async with db.transaction()` in
-   Python, `pg_.begin()` in C++. Everything that follows commits together or not
+   Python, `pool.Begin` in Go. Everything that follows commits together or not
    at all. This is the whole trick: there is exactly one commit, to one
    database, so there is no distributed transaction to coordinate.
 2. **Persist the state change.** Save the order. Nothing about this line knows an
@@ -262,8 +262,7 @@ moves appear:
 The differences between tabs are ecosystem texture, not substance: Quarkus folds
 the outbox write into a CDI event, .NET makes the transaction boundary explicit
 because it replaces the MSDTC two-phase commit that older .NET services leaned
-on, and C++ leans on RAII so a thrown exception unwinds the transaction without a
-`finally`. The pattern is the same in all five.
+on. The pattern is the same in all five.
 
 > **At-least-once, so be idempotent.** Because the event is delivered after the
 > commit and may be redelivered if the relay restarts, consumers must dedupe,
@@ -301,14 +300,14 @@ and how a later step gets an earlier step's data are taken up in depth in **Appe
 ## Build, run, observe
 
 ```bash
-cd examples/04-data/python     # or any of the six language stacks
+cd examples/04-data/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running stack (8/8 in
-each of the six languages), asserting Kafka Connect comes up and the Debezium outbox
+each of the five languages), asserting Kafka Connect comes up and the Debezium outbox
 connector reaches `RUNNING`, a create writes both the order row and its outbox row in one
 transaction, and the Debezium relay publishes the outbox row to the `order.placed` Kafka
 topic with the order's payload intact.

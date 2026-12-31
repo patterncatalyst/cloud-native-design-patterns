@@ -297,7 +297,7 @@ docker compose up -d --build --wait
 ```
 
 This example is language-agnostic: Apicurio Registry is the only service under
-test, so there is one stack, not six. `verify.sh` runs the end-to-end checks
+test, so there is one stack. `verify.sh` runs the end-to-end checks
 against the running registry (8/8), asserting schema registration, the
 `BACKWARD` compatibility rule, rejection of a breaking change (renamed field)
 with `400` and a `RuleViolationException`, acceptance of an additive change

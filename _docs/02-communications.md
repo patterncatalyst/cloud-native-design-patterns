@@ -366,14 +366,14 @@ re-inventing (and mis-tuning) retries in code.
 ## Build, run, observe
 
 ```bash
-cd examples/02-communications/python     # or any of the six language stacks
+cd examples/02-communications/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running stack (10/10 in
-each of the six languages), asserting a create returns `201` with an id and status, a bad
+each of the five languages), asserting a create returns `201` with an id and status, a bad
 body returns `422` before business logic runs, cursor pagination returns a page with a
 `next_cursor`, an order with available stock comes back confirmed while one exceeding stock
 is rejected (the gRPC stock reservation), a GraphQL orders query returns data, and the

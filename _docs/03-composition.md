@@ -245,14 +245,14 @@ exactly why it becomes a distributed monolith.
 ## Build, run, observe
 
 ```bash
-cd examples/03-composition/python     # or any of the six language stacks
+cd examples/03-composition/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running stack (8/8 in
-each of the six languages), asserting the gateway's health endpoint and the backing order
+each of the five languages), asserting the gateway's health endpoint and the backing order
 API respond, a GraphQL query without the `stock` field omits it (no inventory call), a
 query with `stock` resolves it from the gRPC inventory service, the gateway logs a single
 batched DataLoader call across the backend skus, and a single-order lookup by id resolves.
