@@ -72,7 +72,7 @@
  },
  {
   "id": "spring-otel-agent-old",
-  "regex": "agent 2\\.3[0-3]\\.",
+  "regex": "agent 2\\.(?!34\\.)\\d+\\.",
   "files": [
    "Designing-Cloud-Native-APIs-Spring"
   ],

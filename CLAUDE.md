@@ -167,8 +167,9 @@ Do not use `gh cache delete --all`: it also removes the entries the current poli
 - **Resilience and gRPC through libraries (S14):**
   - Breaker, retry and bulkhead: Spring Boot uses Resilience4j (`resilience4j-spring-boot4` 2.4.0, built
     against Boot 4.0 and verified on Boot 4.2.1, with `spring-boot-starter-aspectj`; annotations on a
-    separate bean, limits in properties; per-tenant bulkheads from the `BulkheadRegistry`); Quarkus uses SmallRye Fault Tolerance (annotations on a CDI bean;
-    per-tenant bulkheads with the programmatic `Guard`); .NET uses Polly v8 pipelines through
+    separate bean, limits in properties; per-tenant bulkheads from the `BulkheadRegistry`); Quarkus
+    uses SmallRye Fault Tolerance (annotations on a CDI bean; per-tenant bulkheads with the
+    programmatic `Guard`); .NET uses Polly v8 pipelines through
     Microsoft.Extensions.Http.Resilience 10.10.0 with Polly.Extensions and Polly.RateLimiting pinned to 8.8.0
     (the package only sets a floor), and System.Threading.RateLimiting's `PartitionedRateLimiter` for
     per-tenant limits; Python uses tenacity (retry) and pybreaker (breaker, around awaited calls with
