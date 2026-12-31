@@ -12,7 +12,7 @@ STRIMZI_NAMESPACE="${STRIMZI_NAMESPACE:-strimzi}"
 STRIMZI_VERSION="${STRIMZI_VERSION:-1.2.0}"
 STRIMZI_CHART="oci://quay.io/strimzi-helm/strimzi-kafka-operator"
 IMAGE_TAG="v1"
-LANGS=(spring-boot quarkus dotnet python cpp go)
+LANGS=(spring-boot quarkus dotnet python go)
 
 K8S_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 EXAMPLE_DIR="$(dirname "$K8S_DIR")"

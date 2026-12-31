@@ -20,7 +20,7 @@ mkdir -p "$OUT/logs"
 RESULTS="$OUT/results.tsv"
 touch "$RESULTS"
 
-LANGS=(spring-boot quarkus dotnet python cpp go)
+LANGS=(spring-boot quarkus dotnet python go)
 
 targets=()
 filters=("$@")

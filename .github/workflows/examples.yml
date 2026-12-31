@@ -32,7 +32,6 @@ jobs:
       dotnet: ${{ steps.select.outputs.dotnet }}
       go: ${{ steps.select.outputs.go }}
       python: ${{ steps.select.outputs.python }}
-      cpp: ${{ steps.select.outputs.cpp }}
       compose: ${{ steps.select.outputs.compose }}
       scripts: ${{ steps.select.outputs.scripts }}
       k8s: ${{ steps.select.outputs.k8s }}
@@ -67,7 +66,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "25"
-      # Cache policy (see the cache note above the cpp job): legs only restore. The one shared
+      # Cache policy (see the cache note above the warm-maven job): legs only restore. The one shared
       # key is written by the `warm-maven` job on main.
       - name: Restore the Maven repository
         uses: actions/cache/restore@v6.1.0
@@ -109,6 +108,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.go != '[]'
     runs-on: ubuntu-latest
+    env:
+      GOMODCACHE: ${{ github.workspace }}/.gomodcache
     strategy:
       fail-fast: false
       matrix:
@@ -121,12 +122,12 @@ jobs:
         with:
           go-version-file: ${{ matrix.dir }}/go.mod
           cache: false
-      # Cache policy (see the cache note above the cpp job): legs only restore. The one shared
+      # Cache policy (see the cache note above the warm-maven job): legs only restore. The one shared
       # key is written by the `warm-go` job on main.
       - name: Restore the Go module cache
         uses: actions/cache/restore@v6.1.0
         with:
-          path: ~/go/pkg/mod
+          path: ${{ github.workspace }}/.gomodcache
           key: go-${{ runner.os }}-${{ hashFiles('examples/**/go.sum') }}
           restore-keys: |
             go-${{ runner.os }}-
@@ -174,150 +175,21 @@ jobs:
   #     Tradeoff: any pom/go.sum change on main re-warms everything (Maven: 62 builds,
   #     Go: `go mod download` x31), which costs minutes of main-only CI time and never delays
   #     a pull request. Go keeps only the module cache; the build cache is not worth its bytes.
-  #   - Conan: one entry per distinct conan.lock (22 of 31), pruned of sources, build trees and
-  #     downloads (about 90% of the bytes; only the built packages are kept) before main saves
-  #     it. The per-lock entries stay small enough to fit; one shared entry would need a warm
-  #     job that compiles all 22 dependency trees (hours), or a single leg's packages would
-  #     stand in for everyone's.
   #   - BuildKit image layers (type=gha, mode=min): cache-from always, cache-to on main only.
-  #   - Sizing, measured with `gh api repos/.../actions/caches` before this change: unpruned
-  #     Conan entries 210-668 MB (avg 408 MB, 20 entries); pruned is ~10% (25-caching/cpp:
-  #     1.6 GB -> 163 MB), budgeted here at 20% = 135 MB for the largest. Per-pom Maven entries
-  #     were 56-350 MB and per-go.sum Go entries 22-248 MB (avg 111 MB), so those two are
-  #     what outgrew the quota, not Conan. Steady state on main:
-  #       Conan   22 x <=135 MB (typical 80)     <= 3.0 GB
+  #   - Sizing: Maven and Go were measured on main (`gh cache list --key`); the layer blobs
+  #     were measured earlier and Pages is an estimate. Steady state on main:
   #       Maven   1 shared union                 0.45 GB  (measured: 446 MB)
   #       Go      1 shared module cache          0.22 GB  (measured: 216 MB)
-  #       layers  27 blobs = 200 MB measured     0.25 GB
+  #       layers  blobs for the five languages   0.25 GB  (earlier measurement: 200 MB)
   #       Pages   bundler cache                  <= 0.05 GB  (estimate)
-  #       typical 22 x 80 MB + 0.45 + 0.22 + 0.25 + 0.05 = ~2.7 GB; bound ~3.9 GB.
-  #       Peak ~7 GB: a Conan key bump or bulk lock change leaves the superseded per-lock
-  #       entries in place until they age out, and layer blobs stay 7 days unused.
-  #     Measured on main 2026-10-15 (`gh cache list --key`): Conan 27 entries = 2.16 GB
-  #     (5 superseded after the S14 lock changes), Maven 446 MB, Go 216 MB; 3.46 GB in all.
-  #     Partly measured: the prune ratio (one project, 25-caching/cpp). Estimated: Pages.
+  #       typical 0.45 + 0.22 + 0.25 + 0.05 = ~1.0 GB; bound ~1.5 GB.
+  #       Peak ~2 GB: a pom or go.sum change leaves the superseded entry in place until the
+  #       warm job deletes it, and layer blobs stay 7 days unused.
   #     PR refs hold nothing.
   #   - Hygiene: .github/workflows/cache-cleanup.yml deletes the caches of a PR ref when the
   #     PR closes; CLAUDE.md ("CI cache budget") has the commands for inspecting and clearing.
-  #
-  # Each C++ service builds in its own Containerfile (Conan 2.33.0 + GCC 15 / C++23 on
-  # UBI 10). The expensive part is compiling the Conan dependency tree (gRPC, Drogon,
-  # OpenTelemetry C++, libpq...): 30+ minutes cold for the largest projects on 4 CPUs. Its
-  # home is a BuildKit cache mount (id cndp-conan2), which neither the runner nor
-  # type=gha carries to the next job, so the cache is round-tripped by hand:
-  #   1. actions/cache restores the directory `conan-cache`, keyed
-  #      `<OS>-conan2-ubi10.2-gcc15-conan2.33.0-<hash of the project's conan.lock>`
-  #      (for example Linux-conan2-ubi10.2-gcc15-conan2.33.0-b4900...). A lock change misses
-  #      the exact key and falls back to the newest cache of the same toolchain
-  #      (restore-keys), so only the changed packages recompile. On a PR this is
-  #      actions/cache/restore (nothing is saved); on main it is actions/cache, whose post
-  #      step saves the directory when the exact key missed.
-  #   2. buildkit-cache-dance injects that directory into the cache mount before the build.
-  #      Its post step extracts the mount afterwards, before the cache post step saves it;
-  #      extraction is skipped everywhere except a push to main with an exact-key miss.
-  #   3. Just before that extraction, on main with a miss, a throwaway build prunes the mount
-  #      and fails the job if no built package is left, so an empty cache is never saved.
-  # On a main miss the builder stage is forced to run (no-cache-filters): the type=gha layer
-  # cache can otherwise satisfy the stage from cache, BuildKit then skips the
-  # `conan install` RUN, the cache mount stays empty and an empty Conan cache would be saved
-  # under the exact key until the next conan.lock change.
-  # Bump the `conan2-ubi10.2-gcc15-conan2.33.0` part of CONAN_KEY below when the
-  # Containerfile base image, GCC or Conan version changes.
-  # The build context is the service directory, or its parent cpp/ directory
-  # for the multi-service examples; scripts/ci_changed_projects.py cpp-context
-  # decides, mirroring each example's compose.yaml.
-  cpp:
-    name: C++ — ${{ matrix.dir }}
-    needs: changes
-    if: needs.changes.outputs.cpp != '[]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    env:
-      # Toolchain part of the Conan cache key; the runner OS is added per step.
-      CONAN_KEY: conan2-ubi10.2-gcc15-conan2.33.0
-    strategy:
-      fail-fast: false
-      matrix:
-        dir: ${{ fromJSON(needs.changes.outputs.cpp) }}
-    steps:
-      - uses: actions/checkout@v7
-      - name: Locate Containerfile and build context
-        id: ctx
-        env:
-          DIR: ${{ matrix.dir }}
-        run: |
-          test -f "$DIR/conanfile.py" || { echo "::error::no conanfile.py in $DIR"; exit 1; }
-          test -f "$DIR/Containerfile" || { echo "::error::no Containerfile in $DIR"; exit 1; }
-          echo "context=$(python3 scripts/ci_changed_projects.py cpp-context "$DIR")" >> "$GITHUB_OUTPUT"
-          echo "scope=cpp-${DIR//\//-}" >> "$GITHUB_OUTPUT"
-      - uses: docker/setup-buildx-action@v4
-        id: buildx
-      - name: Restore the Conan cache (pull request)
-        id: conan-restore
-        if: github.ref != 'refs/heads/main'
-        uses: actions/cache/restore@v6.1.0
-        with:
-          path: conan-cache
-          key: ${{ runner.os }}-${{ env.CONAN_KEY }}-${{ hashFiles(format('{0}/conan.lock', matrix.dir)) }}
-          restore-keys: |
-            ${{ runner.os }}-${{ env.CONAN_KEY }}-
-      - name: Restore the Conan cache (main; saved after the build on a miss)
-        id: conan-main
-        if: github.ref == 'refs/heads/main'
-        uses: actions/cache@v6.1.0
-        with:
-          path: conan-cache
-          key: ${{ runner.os }}-${{ env.CONAN_KEY }}-${{ hashFiles(format('{0}/conan.lock', matrix.dir)) }}
-          restore-keys: |
-            ${{ runner.os }}-${{ env.CONAN_KEY }}-
-      - name: Inject the Conan cache into the BuildKit cache mount
-        uses: reproducible-containers/buildkit-cache-dance@v3.4.0
-        with:
-          builder: ${{ steps.buildx.outputs.name }}
-          cache-map: |
-            {
-              "conan-cache": { "target": "/root/.conan2", "id": "cndp-conan2" }
-            }
-          skip-extraction: ${{ github.ref != 'refs/heads/main' || steps.conan-main.outputs.cache-hit == 'true' }}
-          # Exact tag (newest published on ghcr; the action's default is :latest).
-          utility-image: ghcr.io/containerd/busybox:1.36@sha256:7b3ccabffc97de872a30dfd234fd972a66d247c8cfc69b0550f276481852627c
-      - uses: docker/build-push-action@v7
-        with:
-          context: ${{ steps.ctx.outputs.context }}
-          file: ${{ matrix.dir }}/Containerfile
-          push: false
-          cache-from: type=gha,scope=${{ steps.ctx.outputs.scope }}
-          cache-to: ${{ github.ref == 'refs/heads/main' && format('type=gha,mode=min,scope={0}', steps.ctx.outputs.scope) || '' }}
-          # Every Containerfile has a `builder` stage (two also run conan in `schemagen`).
-          no-cache-filters: ${{ github.ref == 'refs/heads/main' && steps.conan-main.outputs.cache-hit != 'true' && 'builder,schemagen' || '' }}
-      - name: Prune the Conan cache mount before it is extracted and saved
-        if: github.ref == 'refs/heads/main' && steps.conan-main.outputs.cache-hit != 'true'
-        env:
-          BUILDER: ${{ steps.buildx.outputs.name }}
-        run: |
-          # Conan keeps build trees (p/b/<id>/b), recipe sources (p/<id>/s) and download
-          # archives (p/*/d) next to the built packages (p/b/<id>/p): about 90% of the bytes.
-          # A rebuild fetches them again, so only the packages are worth saving. Measured on
-          # 25-caching/cpp: 1.6 GB -> 163 MB, and the next conan install is all cache hits.
-          # The RUN fails (and so does the job) when no built package (p/b/<id>/p) is left, so
-          # an empty cache is never extracted and saved. On 25-caching/cpp 13 are left.
-          # The STAMP build arg keeps BuildKit from reusing a cached RUN; --no-cache would
-          # not do, because it gives the RUN an empty cache mount instead of the real one.
-          empty="$(mktemp -d)"
-          docker buildx build --builder "$BUILDER" --progress=plain \
-            --build-arg "STAMP=$(date +%s%N)" -f - "$empty" <<'EOF'
-          FROM registry.access.redhat.com/ubi10/ubi-minimal:10.2-1791444377
-          ARG STAMP
-          RUN --mount=type=cache,id=cndp-conan2,target=/c,sharing=locked \
-              echo "$STAMP" >/dev/null && du -sh /c \
-              && find /c/p -mindepth 2 -maxdepth 3 -type d \( -name b -o -name s -o -name d \) -prune -exec rm -rf {} + \
-              && du -sh /c \
-              && n="$(find /c/p/b -mindepth 2 -maxdepth 2 -type d -name p 2>/dev/null | wc -l)" \
-              && echo "built packages left: $n" \
-              && [ "$n" -gt 0 ]
-          EOF
 
-  # Writes the shared Maven and Go caches (see the cache note above the cpp job). Main only,
+  # Writes the shared Maven and Go caches (see the cache note above the warm-maven job). Main only,
   # one job per ecosystem, so a slow or flaky warm-up never touches a pull request. A failed
   # warm-up fails the run and saves nothing (the save is the last step); the restore of the
   # previous entry plus the exact-key check make a successful run a no-op until a pom.xml or
@@ -402,20 +274,21 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      GOMODCACHE: ${{ github.workspace }}/.gomodcache
     steps:
       - uses: actions/checkout@v7
       # Exact-key probe: on a hit nothing below runs.
       - id: exact
         uses: actions/cache/restore@v6.1.0
         with:
-          path: ~/go/pkg/mod
+          path: ${{ github.workspace }}/.gomodcache
           key: go-${{ runner.os }}-${{ hashFiles('examples/**/go.sum') }}
           lookup-only: true
       - id: gomod
         if: steps.exact.outputs.cache-hit != 'true'
         uses: actions/cache/restore@v6.1.0
         with:
-          path: ~/go/pkg/mod
+          path: ${{ github.workspace }}/.gomodcache
           key: go-${{ runner.os }}-${{ hashFiles('examples/**/go.sum') }}
           restore-keys: |
             go-${{ runner.os }}-
@@ -437,7 +310,7 @@ jobs:
         if: steps.exact.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6.1.0
         with:
-          path: ~/go/pkg/mod
+          path: ${{ github.workspace }}/.gomodcache
           key: ${{ steps.gomod.outputs.cache-primary-key }}
       - name: Delete the superseded Go entries
         if: steps.exact.outputs.cache-hit != 'true'
@@ -548,7 +421,7 @@ jobs:
             if [ "$flavor" = openshift ]; then
               kver="$OCP_KUBE_VERSION"
               targets=("$dir/operators" "$dir/infra")
-              # Exactly the five languages that run on OpenShift Local (no C++), none of them extra.
+              # Exactly the five languages that run on OpenShift Local none of them extra.
               langs="$(for o in "$dir"/overlays/*/; do basename "$o"; done | sort | tr '\n' ' ')"
               [ "$langs" = "dotnet go python quarkus spring-boot " ] || { echo "::error::$dir/overlays must be dotnet go python quarkus spring-boot, found: $langs"; failed=1; }
               # Credentials and cluster access: no token or password handling the plan forbids, in code (comments excluded).
@@ -559,6 +432,9 @@ jobs:
               kver=1.36.5
               kubeconform -strict -summary -kubernetes-version "$kver" -schema-location default -schema-location "$CRDS" "$dir/namespace.yaml" || failed=1
               targets=("$dir/infra")
+              # Exactly the five languages that run on minikube, none of them extra.
+              langs="$(for o in "$dir"/overlays/*/; do basename "$o"; done | sort | tr '\n' ' ')"
+              [ "$langs" = "dotnet go python quarkus spring-boot " ] || { echo "::error::$dir/overlays must be dotnet go python quarkus spring-boot, found: $langs"; failed=1; }
             fi
             for o in "$dir"/overlays/*/; do targets+=("${o%/}"); done
             for t in "${targets[@]}"; do
@@ -607,7 +483,7 @@ jobs:
   examples-ok:
     name: examples-ok
     if: always()
-    needs: [changes, jvm, dotnet, go, python, cpp, compose, scripts, k8s]
+    needs: [changes, jvm, dotnet, go, python, compose, scripts, k8s]
     runs-on: ubuntu-latest
     steps:
       - env:

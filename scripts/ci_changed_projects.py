@@ -6,7 +6,6 @@ Used by the `changes` job of .github/workflows/examples.yml, and runnable locall
     scripts/ci_changed_projects.py --base origin/main --head HEAD
     scripts/ci_changed_projects.py --all
     scripts/ci_changed_projects.py --files examples/02-communications/go/order-service/main.go
-    scripts/ci_changed_projects.py cpp-context examples/02-communications/cpp/order-service
 
 Output is one JSON object with a compact array per kind:
 
@@ -14,7 +13,6 @@ Output is one JSON object with a compact array per kind:
     dotnet   directories containing *.csproj
     go       directories containing go.mod
     python   directories containing pyproject.toml (uv projects with a committed uv.lock)
-    cpp      directories containing conanfile.py (each also has a Containerfile)
     compose  compose*.yaml files
     scripts  verify.sh files and examples/<NN>/{k8s,openshift}/**/*.sh (shellcheck). A script directly
              in k8s/ or openshift/ selects only scripts; a deeper one is rendered into a manifest
@@ -52,7 +50,6 @@ MARKERS = {
     "dotnet": "*.csproj",
     "go": "go.mod",
     "python": "pyproject.toml",
-    "cpp": "conanfile.py",
 }
 # language directory names used under examples/NN-*/ -> kinds they hold
 LANG_DIRS = {
@@ -61,7 +58,6 @@ LANG_DIRS = {
     "dotnet": ("dotnet",),
     "go": ("go",),
     "python": ("python",),
-    "cpp": ("cpp",),
 }
 KINDS = list(MARKERS) + ["compose", "scripts", "k8s"]
 ZERO_SHA = re.compile(r"^0+$")
@@ -111,15 +107,8 @@ def tracked(prefix: str = EXAMPLES) -> list[str]:
     return [p for p in git("ls-files", prefix).splitlines() if p]
 
 
-# Local Conan recipes (e.g. <service>/conan-recipes/cppgraphqlgen) carry a
-# conanfile.py but are not buildable projects; a change there rebuilds the
-# service that owns them.
-def is_recipe(path: str | Path) -> bool:
-    return "conan-recipes" in Path(path).parts
-
-
 def is_project(directory: Path, kind: str) -> bool:
-    return directory.is_dir() and not is_recipe(directory) and any(directory.glob(MARKERS[kind]))
+    return directory.is_dir() and any(directory.glob(MARKERS[kind]))
 
 
 def all_projects(kind: str, files: list[str], under: str = EXAMPLES) -> set[str]:
@@ -127,8 +116,7 @@ def all_projects(kind: str, files: list[str], under: str = EXAMPLES) -> set[str]
     glob = MARKERS[kind]
     out = set()
     for f in files:
-        if (f.startswith(under.rstrip("/") + "/") and fnmatch.fnmatch(os.path.basename(f), glob)
-                and not is_recipe(f)):
+        if f.startswith(under.rstrip("/") + "/") and fnmatch.fnmatch(os.path.basename(f), glob):
             out.add(os.path.dirname(f))
     return out
 
@@ -226,23 +214,8 @@ def to_json(sel: dict[str, set[str]]) -> dict[str, str]:
     return {k: json.dumps(sorted(sel.get(k, set())), separators=(",", ":")) for k in KINDS}
 
 
-def cpp_context(directory: str) -> str:
-    """Docker build context for a cpp project dir.
-
-    Most Containerfiles use the service directory itself; those in a multi-service
-    example copy `<service>/conanfile.py` and `proto/`, so their context is the
-    parent (cpp/) directory, as in the example's compose.yaml."""
-    d = Path(directory)
-    text = (ROOT / d / "Containerfile").read_text()
-    if re.search(rf"^COPY\s+(?:--\S+\s+)*{re.escape(d.name)}/", text, re.M):
-        return str(d.parent)
-    return str(d)
-
-
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", nargs="?", choices=["select", "cpp-context"], default="select")
-    ap.add_argument("arg", nargs="?", help="project directory for cpp-context")
     ap.add_argument("--base", help="base SHA/ref to diff against")
     ap.add_argument("--head", default="HEAD")
     ap.add_argument("--event", default="", help="GitHub event name; workflow_dispatch selects everything")
@@ -250,10 +223,6 @@ def main() -> int:
     ap.add_argument("--files", nargs="*", help="treat these paths as the changed files (testing)")
     ap.add_argument("--github-output", action="store_true", help="append key=value lines to $GITHUB_OUTPUT")
     args = ap.parse_args()
-
-    if args.command == "cpp-context":
-        print(cpp_context(args.arg))
-        return 0
 
     reason = None
     changed: list[str] | None = None
