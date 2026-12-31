@@ -22,8 +22,8 @@ The 21 runnable examples exist in all five languages (09 and 28 have no language
 .NET-only). **R2 (move C++ out, five-language edition) is done** (merged, PR #100,
 2026-12-31); the plan, step table and decisions are in `_plans/r2-cpp-removal-plan.md`. **S15, the
 GC-language LTS upgrade, is in progress** per `_plans/gc-lts-upgrade-plan.md`; slice S15-1 (Quarkus
-3.40.2.1) comes first. The earlier staged modernization (runtime, versions,
-tests, CI) is tracked in `_plans/modernization-plan.md`: S0 to S14 are done (2026-10-15); its "Open
+3.40.2.1) is merged (PR #101) and slice S15-2 (Spring Boot 4.2.1) is in progress. The earlier staged
+modernization (runtime, versions, tests, CI) is tracked in `_plans/modernization-plan.md`: S0 to S14 are done (2026-10-15); its "Open
 follow-ups" table lists what is left. Read the plan before starting a step, and update its status table
 when a step lands. Examples are flipped to **verified** (footer in the chapter) only
 after their `verify.sh` runs green.
@@ -165,8 +165,8 @@ Do not use `gh cache delete --all`: it also removes the entries the current poli
     clients so they can report `"source"` and survive a Redis outage.
   - Go: `any`, not `interface{}` (generated `*.pb.go` files excepted).
 - **Resilience and gRPC through libraries (S14):**
-  - Breaker, retry and bulkhead: Spring Boot uses Resilience4j (`resilience4j-spring-boot4` 2.4.0 with
-    `spring-boot-starter-aspectj`; annotations on a separate bean, limits in properties; per-tenant
+  - Breaker, retry and bulkhead: Spring Boot uses Resilience4j (`resilience4j-spring-boot4` 2.4.0, built
+    against Boot 4.0 and verified on Boot 4.2.1, with `spring-boot-starter-aspectj`; annotations on a separate bean, limits in properties; per-tenant
     bulkheads from the `BulkheadRegistry`); Quarkus uses SmallRye Fault Tolerance (annotations on a CDI bean;
     per-tenant bulkheads with the programmatic `Guard`); .NET uses Polly v8 pipelines through
     Microsoft.Extensions.Http.Resilience 10.10.0 with Polly.Extensions and Polly.RateLimiting pinned to 8.8.0
@@ -177,12 +177,13 @@ Do not use `gh cache delete --all`: it also removes the entries the current poli
   - Contract: a full bulkhead refuses at once with 429 (never queues); `/breaker-state` is `{name, state}`
     with `closed|open|half-open`, plus whatever metrics the library exposes. Shared breaker settings:
     5 failures open it, 10 s open, 2 trial successes close it (Polly lets one trial through).
-  - Spring gRPC 1.1.1 (managed by Boot 4.1.1): servers are `@GrpcService` beans hosted by
+  - Spring gRPC 1.1.2 (managed by Boot 4.2.1): servers are `@GrpcService` beans hosted by
     `spring-boot-starter-grpc-server` on `spring.grpc.server.port` (graceful shutdown, standard health and
     reflection services); callers take channels from `GrpcChannelFactory`
     (`spring.grpc.client.channel.<name>.target`). Never `ServerBuilder` or `ManagedChannelBuilder` by hand.
-    The protobuf plugin stays xolstice 0.6.1: the Boot-managed `io.github.ascopes` plugin fails under the
-    UBI image's packaged Maven. .NET callers use the gRPC client factory (`AddGrpcClient`).
+    The protobuf plugin stays xolstice 0.6.1 (hold re-checked 2026-12-31; protoc and
+    protoc-gen-grpc-java follow the managed protobuf-java 4.36.2 and grpc-java 1.84.1): the Boot-managed
+    `io.github.ascopes` plugin fails under the UBI image's packaged Maven. .NET callers use the gRPC client factory (`AddGrpcClient`).
     Traces come from the OTel Java agent alone: do not add a Micrometer tracing bridge, or Spring gRPC's
     observation interceptor adds a second span per call.
 
