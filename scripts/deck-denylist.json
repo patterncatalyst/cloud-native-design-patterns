@@ -49,7 +49,7 @@
  },
  {
   "id": "quarkus-stale-patch",
-  "regex": "\\b3\\.40\\.(?!2\\.1\\b)\\d+(\\.\\d+)?\\b",
+  "regex": "(?<![\\d.])3\\.40\\.(?!2\\.1\\b)\\d+(\\.\\d+)?\\b",
   "why": "Quarkus 3.40.2.1 LTS (S15); older 3.40 patches are stale",
   "flags": "i",
   "files": [
