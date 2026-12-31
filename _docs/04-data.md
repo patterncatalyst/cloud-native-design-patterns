@@ -259,7 +259,7 @@ moves appear:
    publishes them. If Kafka is down when the request runs, the order still
    commits and the event is delivered once the connector catches up.
 
-The differences between tabs are ecosystem texture, not substance: Quarkus folds
+The tabs differ in ecosystem texture: Quarkus folds
 the outbox write into a CDI event, and .NET makes the transaction boundary explicit
 because it replaces the MSDTC two-phase commit that older .NET services leaned
 on. The pattern is the same in all five.

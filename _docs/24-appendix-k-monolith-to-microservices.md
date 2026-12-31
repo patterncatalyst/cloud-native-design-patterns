@@ -317,7 +317,7 @@ func forward(w http.ResponseWriter, r *http.Request, c *http.Client, upstream st
 The shape is identical everywhere: read the payload, pick an upstream by content rather than
 URL, and forward. Two implementation notes matter. The body is consumed when you read it, so you
 must hand the same bytes through to the upstream: the Python `forward`
-passes the buffered body through unchanged. And the HTTP client is reused across requests so its connection pool
+re-sends the buffered body unchanged. And the HTTP client is reused across requests so its connection pool
 stays warm. The only real cost is the per-request body parse; over a migration measured in days
 it is irrelevant next to the risk it controls, but over months it adds up, which is why, in
 production, the same logic often moves into a sidecar's Lua/WASM filter or an `EnvoyFilter`.

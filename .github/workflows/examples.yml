@@ -181,7 +181,7 @@ jobs:
   #       Go      1 shared module cache          0.22 GB  (measured: 216 MB)
   #       Pages   bundler cache                  <= 0.05 GB  (estimate)
   #       typical 0.45 + 0.22 + 0.05 = ~0.7 GB; bound ~1 GB.
-  #       Peak ~1.5 GB: a pom or go.sum change leaves the superseded Maven and Go entries in
+  #       Peak ~1.4 GB: a pom or go.sum change leaves the superseded Maven and Go entries in
   #       place until the warm job deletes them.
   #     PR refs hold nothing.
   #   - Hygiene: .github/workflows/cache-cleanup.yml deletes the caches of a PR ref when the

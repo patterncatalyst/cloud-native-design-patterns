@@ -1,6 +1,6 @@
 # R2 plan: move C++ out of cloud-native-design-patterns (five-language edition)
 
-Status: **APPROVED 2026-12-31**; all owner decisions at their recommendations, including leak hygiene fixed in R2. Steps S0, A1-A5, B1, B2 and C1 done; V1 done, repairs landed; re-validation next. Planned by Opus against main e1e2c9b. Paths are relative to the repo root.
+Status: **APPROVED 2026-12-31**; all owner decisions at their recommendations, including leak hygiene fixed in R2. Steps S0, A1-A5, B1, B2 and C1 done; V1 and re-validation done, review APPROVE, all findings fixed; PR next. Planned by Opus against main e1e2c9b. Paths are relative to the repo root.
 
 Baseline: `main` = e1e2c9b. All counts below were measured read-only on that tree.
 
@@ -87,8 +87,7 @@ A1→A2→B1/B2 is the critical path. A3, A5 and A4 run beside it, and the file 
 
 - `grep -rhoE 'include codetabs.html langs="[^"]*"' _docs | sort | uniq -c` gives exactly `59 …langs="Spring Boot|Quarkus|.NET|Python|Go"`, over 26 pages.
 - `grep -rnE '^\s*(```|~~~)cpp' _docs _example_pages | wc -l` gives 0.
-- `codetabs_filter.py --check --drop C++` and `--verify-against main --drop C++` both exit 0.
-  `--verify-against main --drop C++` differs in exactly one block by design: the Go `orders_rules.lua` tab in `_docs/22-appendix-i-l7-routing.md`, whose comment lost its "SAME externalised DSL" referent (the B2 comment rewrite). Any other difference fails.
+- `codetabs_filter.py --check --drop C++` exits 0; `--verify-against main --drop C++` exits 1 with exactly one line, `_docs/22-appendix-i-l7-routing.md: group 1 differs`, by design: the Go `orders_rules.lua` tab in `_docs/22-appendix-i-l7-routing.md`, whose comment lost its "SAME externalised DSL" referent (the B2 comment rewrite). Any other difference fails.
 - `git ls-files examples | grep -c '/cpp/'` gives 0 (was 251). `ls examples/05-event-driven/k8s/overlays` gives `dotnet go python quarkus spring-boot`.
 - `git ls-files | grep -E '(^|/)(conanfile\.py|conan\.lock|CMakeLists\.txt)$|\.(cpp|hpp|h)$|Cpp' | grep -v '^_plans/'` gives 0.
 - `python3 scripts/ci_changed_projects.py --all | jq -c 'with_entries(.value|=length)'` gives `{"jvm":62,"dotnet":32,"go":31,"python":32,"compose":93,"scripts":35,"k8s":2}` (no `cpp` key).

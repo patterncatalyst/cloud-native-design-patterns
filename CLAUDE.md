@@ -109,7 +109,7 @@ The repo gets 10 GB of Actions cache. Policy in `examples.yml`: every run restor
 (`maven-Linux-<hash of all pom.xml>`, `go-Linux-<hash of all go.sum>`), written by the main-only `warm-maven` /
 `warm-go` jobs, which resolve every project and delete the superseded entry. Steady state on main is about
 0.7 GB (Maven 446 MB, Go 216 MB, measured 2026-10-15, plus the Pages bundler cache), bound ~1 GB and peak
-~1.5 GB, well under the budget; the arithmetic is in the `examples.yml` comment. There is no Conan cache
+~1.4 GB, well under the budget; the arithmetic is in the `examples.yml` comment. There is no Conan cache
 since R2.
 `cache-cleanup.yml` drops a PR ref's caches when the PR closes (same-repo PRs only).
 

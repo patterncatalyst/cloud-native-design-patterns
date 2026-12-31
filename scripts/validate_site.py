@@ -529,7 +529,8 @@ def check_fence_languages(rep: Report, report_only: bool) -> None:
 
 REMOVED_FILE_NAMES = {"conanfile.py", "conan.lock", "CMakeLists.txt", "CMakePresets.json",
                       "CMakeUserPresets.json", "conanfile.txt", "conandata.yml", "vcpkg.json"}
-REMOVED_SUFFIXES = (".cpp", ".cc", ".cxx", ".hpp", ".hh", ".hxx", ".h")
+REMOVED_SUFFIXES = (".cpp", ".cc", ".cxx", ".c++", ".cppm", ".ixx", ".hpp", ".hh", ".hxx", ".h",
+                    ".ipp", ".tpp", ".inl", ".cmake")
 
 
 def removed_path_reason(rp: str) -> str | None:
@@ -540,7 +541,7 @@ def removed_path_reason(rp: str) -> str | None:
         return "files under examples/*/cpp/"
     if name in REMOVED_FILE_NAMES:
         return name
-    if name.endswith(REMOVED_SUFFIXES):
+    if name.lower().endswith(REMOVED_SUFFIXES):
         return "C++ source file"
     if parts[0] == "lgtm-presentation" and "Cpp" in name:
         return "C++ deck artefact"
@@ -553,7 +554,7 @@ def check_removed_paths(rep: Report) -> None:
     files = r.stdout.splitlines() if r.returncode == 0 else [
         p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*") if p.is_file()]
     for rp in files:
-        if REMOVED_DIRS_SKIP & set(rp.split("/")):
+        if (REMOVED_DIRS_SKIP | {".venv", ".gomodcache"}) & set(rp.split("/")):
             continue
         if not (ROOT / rp).exists():
             continue
@@ -566,13 +567,14 @@ SELF_PATH_POSITIVE = ["examples/01-x/cpp/src/main.cpp", "examples/01-x/cpp/compo
                       "examples/01-x/conanfile.py", "a/conan.lock", "a/CMakeLists.txt",
                       "src/x.hpp", "a/b.h", "a/b.cc", "a/b.cxx", "a/b.hh", "a/b.hxx",
                       "a/CMakePresets.json", "a/CMakeUserPresets.json", "a/conanfile.txt",
-                      "a/conandata.yml", "a/vcpkg.json", "lgtm-presentation/edits/Foo-Cpp.fix1.json",
+                      "a/conandata.yml", "a/vcpkg.json", "a/Main.CPP", "a/x.H", "a/m.cppm", "a/m.ixx", "a/t.ipp", "a/t.tpp", "a/t.inl", "a/x.c++",
+                      "a/FindFoo.cmake", "lgtm-presentation/edits/Foo-Cpp.fix1.json",
                       "lgtm-presentation/Designing-Cloud-Native-APIs-Cpp.pptx"]
 SELF_PATH_NEGATIVE = ["examples/01-x/go/main.go", "examples/01-x/python/app.py",
-                      "_docs/01-x.md", "examples/cpp-notes.md", "foo.html", "x.hcl", "lgtm-presentation/BUILD.md"]
+                      "_docs/01-x.md", "examples/cpp-notes.md", "foo.html", "x.hcl", "a/Main.HTML", "a/notes.include", "lgtm-presentation/BUILD.md"]
 
 SELF_POSITIVE = [  # (term id, string that must hit)
-    ("cpp-lang", "C++23 services"), ("cpp-lang", "modern c++"),
+    ("cpp-lang", "C++23 services"), ("cpp-lang", "modern c++ services"),
     ("cpp-lang", "g++ -O2 main"), ("cpp-lang", "clang++ -std=c++23"), ("libpq", "libpqxx wrapper"), ("cpp-word", "the cpp service"), ("drogon", "Drogon handler"),
     ("conan", "Conan 2 lock"), ("conan", "conanfile.py"), ("rdkafka-cpp", "rdkafka++ loop"),
     ("rdkafka-cpp", "RdKafka::Conf"), ("librdkafka", "librdkafka"), ("libpq", "libpq direct"),
@@ -585,7 +587,7 @@ SELF_POSITIVE = [  # (term id, string that must hit)
     ("coroutines", "co_yield v"), ("std-ns", "std::string"), ("trantor", "Trantor loop"),
     ("cpp-file", "main.cpp"), ("cpp-file", "aggregation.hpp"),
 ]
-SELF_NEGATIVE = ["cppcheck-free text", "c.cc.Invoke(ctx)", "abc++ is not it", "sixth", "standard", "five pillars", "stdin",
+SELF_NEGATIVE = ["for c := 0; c < n; c++ {", "\t\tc++", "c++;", "g++)", "Main.html", "cppcheck-free text", "c.cc.Invoke(ctx)", "abc++ is not it", "sixth", "standard", "five pillars", "stdin",
                  "the sixty-fourth", "Spring Boot, Quarkus, .NET, Python and Go"]
 SELF_FENCE_POSITIVE = ["```cpp", "```c++", "  ```rust", "~~~cpp"]
 SELF_FENCE_NEGATIVE = ["```java", "```csharp", "```go", "```python", "```bash", "```", "```text",

@@ -2,8 +2,7 @@
   "terms": [
     {
       "id": "cpp-lang",
-      "regex": "\\bc\\+\\+|\\b(?:g|clang)\\+\\+",
-      "flags": "i"
+      "regex": "C\\+\\+|\\bc\\+\\+(?=\\d|\\s+[A-Za-z])|\\b(?:g|clang)\\+\\+(?=\\s+-)"
     },
     {
       "id": "cpp-word",
