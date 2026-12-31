@@ -287,14 +287,14 @@ inverses over only the completed steps, plus a clean resume, shows the saga
 works.
 
 ```bash
-cd examples/17-sagas/python     # or any of the six language stacks
+cd examples/17-sagas/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running stack
-(11/11 in each of the six languages), asserting the happy-path saga runs
+(11/11 in each of the five languages), asserting the happy-path saga runs
 `charge_payment`, `reserve_stock`, and `book_shipping` in order with no compensation,
 a saga with `book_shipping` rigged to fail ends `COMPENSATED` and compensates in
 reverse order (`release_stock` then `refund_payment`), `cancel_shipping` never runs

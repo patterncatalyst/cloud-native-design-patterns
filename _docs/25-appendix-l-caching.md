@@ -1051,14 +1051,14 @@ only where stale reads are forbidden: a mix, not a single rule.
 ## Build, run, observe
 
 ```bash
-cd examples/25-caching/python     # or any of the six language stacks
+cd examples/25-caching/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running stack (29/29 in
-each of the six languages), asserting cache-aside with invalidation on update, read-through,
+each of the five languages), asserting cache-aside with invalidation on update, read-through,
 write-through, write-around, write-back with a 202 and a flush retry across a Postgres outage,
 refresh-ahead with hot-set tracking, and degradation (not failure) when Redis is stopped and
 restarted.

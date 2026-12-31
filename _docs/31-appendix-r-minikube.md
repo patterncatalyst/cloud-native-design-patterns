@@ -4,7 +4,7 @@ marker: "R"
 label: "Appendix R"
 order: 31
 part: "Deep-dive appendices"
-description: "Example 05 on a single-node Kubernetes cluster: minikube with the Docker driver, Strimzi for Kafka, kustomize overlays for six languages, loopback NodePorts instead of tunnels, and the same verify.sh against compose and the cluster."
+description: "Example 05 on a single-node Kubernetes cluster: minikube with the Docker driver, Strimzi for Kafka, kustomize overlays for five languages, loopback NodePorts instead of tunnels, and the same verify.sh against compose and the cluster."
 duration: 25 minutes
 ---
 
@@ -12,7 +12,7 @@ Every example in this book runs on `docker compose`. Compose proves the code; it
 deployment. A cluster adds questions compose never asks: where the configuration and the credential
 live, how a service finds Kafka when the broker is a managed resource, what restarts a process that
 exits, and how a request from the host reaches a pod. This appendix runs **Example 05**
-(event-driven fan-out) on minikube, with the same three services in all six languages and the same
+(event-driven fan-out) on minikube, with the same three services in all five languages and the same
 `verify.sh`, and records what changed.
 
 The scope is one example on one node. It is not a production topology: there is one Kafka broker,
@@ -78,7 +78,7 @@ k8s/
   infra/          Kafka, Postgres, LGTM, the Secret and the schema ConfigMap
   base/           three Deployments, the order-service Service
   overlays/
-    spring-boot/  quarkus/  dotnet/  python/  cpp/  go/
+    spring-boot/  quarkus/  dotnet/  python/  go/
 ```
 
 `base/` is language-neutral. Its Deployments set the image name to the service name, run with a
@@ -159,7 +159,7 @@ are the only Kafka settings the services depend on.
 ## Getting the images in
 
 The cluster does not build images. Each service is built on the host with `docker build`, which
-keeps the host's BuildKit caches (a cold C++ build takes half an hour), then copied into the
+keeps the host's BuildKit caches, then copied into the
 node's containerd store with `minikube image load`. The Deployments set `imagePullPolicy: Never`,
 so a missing image fails fast instead of attempting a pull from a registry that does not have it.
 Tags are always `v1`; nothing uses `latest`.
@@ -207,7 +207,7 @@ A Go run records:
 ==> PASS
 ```
 
-To run all six languages in sequence, with a fresh namespace for each:
+To run all five languages in sequence, with a fresh namespace for each:
 
 ```bash
 OUT=/tmp/cndp-k8s-matrix k8s/verify-matrix.sh
@@ -222,13 +222,12 @@ caches warm). Time covers the image build and load, the deploy, the checks and t
 | Quarkus | 10 passed, 0 failed | 146 s |
 | .NET | 10 passed, 0 failed | 141 s |
 | Python | 10 passed, 0 failed | 124 s |
-| C++ | 10 passed, 0 failed | 111 s |
 | Go | 10 passed, 0 failed | 107 s |
 
 Grafana answers on `http://127.0.0.1:30300` with anonymous access, as in compose. After each
 language's `verify.sh`, `verify-matrix.sh` asks Tempo, through the `lgtm` pod, which services it
 has received traces from (`/api/search/tag/service.name/values`) and keeps the reply as evidence.
-All six languages reported all three services (`order-service`, `shipping-consumer` and
+All five languages reported all three services (`order-service`, `shipping-consumer` and
 `notification-consumer`).
 
 ## Clean up

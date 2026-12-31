@@ -362,8 +362,8 @@ you **commit the offset either way**, so the main consumer always makes progress
 DLQ record carries the original payload plus error and trace headers.
 
 The frameworks differ in how much they do for you. Spring Kafka, SmallRye Reactive
-Messaging express the policy declaratively; with `Confluent.Kafka`, `aiokafka` and
-`rdkafka++` you write the loop yourself, which makes the invariant explicit:
+Messaging express the policy declaratively; with `Confluent.Kafka` and
+`aiokafka` you write the loop yourself, which makes the invariant explicit:
 the commit happens on *every* branch.
 
 {% include excalidraw.html
@@ -674,7 +674,7 @@ func (r *orderResolver) Stock(ctx context.Context, obj *Order) (*int, error) {
 }
 ```
 
-The pattern is the same everywhere: raise (or `co_return`-throw) from the single
+The pattern is the same everywhere: raise from the single
 field's resolver, and let the framework catch it, null *that* field, and append the
 `errors[]` entry with your `extensions`. Resisting the urge to let the exception
 bubble to the top is the whole discipline: the client sees the order, the total, a
@@ -743,14 +743,14 @@ load. A flat downstream-call line under rising pressure is the retry budget and 
 doing their job; a climbing one means a control is missing.
 
 ```bash
-cd examples/18-errors/python     # or any of the six language stacks
+cd examples/18-errors/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running stack
-(13/13 in each of the six languages), asserting a happy-path order returns `201`, an
+(13/13 in each of the five languages), asserting a happy-path order returns `201`, an
 invalid order returns `422` with `code: VALIDATION_ERROR` and a `traceId`, exhausting
 stock returns `409` with `code: STOCK_UNAVAILABLE` and `retryable: false`, and
 stopping the inventory container turns the next order into a `503` with

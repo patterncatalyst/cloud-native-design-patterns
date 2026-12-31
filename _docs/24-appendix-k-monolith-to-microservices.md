@@ -316,8 +316,8 @@ func forward(w http.ResponseWriter, r *http.Request, c *http.Client, upstream st
 
 The shape is identical everywhere: read the payload, pick an upstream by content rather than
 URL, and forward. Two implementation notes matter. The body is consumed when you read it, so you
-must hand the same bytes through to the upstream: the Python `forward` and the C++ `req->body()`
-both forward the buffered body unchanged. And the HTTP client is reused across requests so its connection pool
+must hand the same bytes through to the upstream: the Python `forward`
+forwards the buffered body unchanged. And the HTTP client is reused across requests so its connection pool
 stays warm. The only real cost is the per-request body parse; over a migration measured in days
 it is irrelevant next to the risk it controls, but over months it adds up, which is why, in
 production, the same logic often moves into a sidecar's Lua/WASM filter or an `EnvoyFilter`.
@@ -521,14 +521,14 @@ book-length treatment is Sam Newman's *Monolith to Microservices* (O'Reilly).
 ## Build, run, observe
 
 ```bash
-cd examples/24-monolith-to-microservices/python     # or any of the six language stacks
+cd examples/24-monolith-to-microservices/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running stack (19/19 in
-each of the six languages), asserting the strangler fig router's per-tenant content-based
+each of the five languages), asserting the strangler fig router's per-tenant content-based
 routing, a reversible cutover (flip and flip back), the decorating collaborator adding caching
 and Kafka `order.placed` event emission, and that the legacy service remains untouched
 throughout.

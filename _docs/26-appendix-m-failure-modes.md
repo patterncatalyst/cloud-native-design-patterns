@@ -684,14 +684,14 @@ throttling), the Istio traffic-management docs, and the metastable-failures rese
 ## Build, run, observe
 
 ```bash
-cd examples/26-failure-modes/python     # or any of the six language stacks
+cd examples/26-failure-modes/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running stack (22/22 in
-each of the six languages), asserting timeout behaviour, retry exhaustion, the circuit breaker
+each of the five languages), asserting timeout behaviour, retry exhaustion, the circuit breaker
 moving closed to open to recovered with a fallback, deadline-budget propagation across a
 two-hop chain, the bulkhead's concurrency limit, and a full bulkhead refusing overflow with 429
 and admitting again once calls finish.

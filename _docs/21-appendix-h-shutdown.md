@@ -213,18 +213,17 @@ so the readiness endpoint returns `503` immediately (the "stop new traffic" step
 registered at the signal so it fires before anything else), while `/healthz` stays `200`.
 Each runtime's default handler would start the shutdown at once, so the examples take the
 signal themselves: a `sun.misc.Signal` handler on the JVM, `PosixSignalRegistration` with a
-manual host lifetime in .NET, an async-signal-safe atomic store and a watcher thread in
-C++, `signal.NotifyContext` in Go. After `DRAIN_DELAY_SECONDS` (the in-process form of a
+manual host lifetime in .NET, `signal.NotifyContext` in Go. After `DRAIN_DELAY_SECONDS` (the in-process form of a
 `preStop` sleep) the service stops accepting and the HTTP server drains in-flight requests,
 bounded by an explicit timeout (`--timeout-graceful-shutdown`, `timeout-per-shutdown-phase`,
-`quarkus.shutdown.timeout`, `ShutdownTimeout`, the `Shutdown` context, the C++ deadline) so a
+`quarkus.shutdown.timeout`, `ShutdownTimeout`, the `Shutdown` context) so a
 stuck request cannot hang the deploy. In Python the readiness handler takes the place of
 uvicorn's own, so it keeps uvicorn's handler and chains to it: the single `SIGTERM` flips
 readiness, and after the drain delay the handler hands over to uvicorn, which then drains. A
 handler installed at import time, before uvicorn starts, would replace uvicorn's for good and
 the server would never drain. And the shutdown hook (FastAPI's `lifespan` after the
 `yield`, a Spring `ContextClosedEvent` listener, a Quarkus `ShutdownEvent` observer, a .NET
-hosted service's `StopAsync`, the C++ code after `run()` returns) runs once HTTP is done and
+hosted service's `StopAsync`) runs once HTTP is done and
 is where you stop the consumer (which commits offsets and leaves the group) and close pools
 before the process exits 0. The order is the whole point: readiness down, drain delay, drain
 HTTP, then drain everything else.
@@ -294,14 +293,14 @@ References: the Quarkus lifecycle guide and Markus Eisele's "Quarkus Graceful Sh
 ## Build, run, observe
 
 ```bash
-cd examples/21-graceful-shutdown/python     # or any of the six language stacks
+cd examples/21-graceful-shutdown/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running stack (17/17 in
-each of the six languages), asserting one SIGTERM produces the readiness flip to 503, the drain
+each of the five languages), asserting one SIGTERM produces the readiness flip to 503, the drain
 log lines, and an exit code of 0 inside the grace period, that a `docker stop` times out cleanly
 rather than falling back to `SIGKILL`, and that orders placed before a restart are still present
 after it.

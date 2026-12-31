@@ -475,7 +475,7 @@ management and scale-out handled by the framework rather than hand-built. Signal
 Redis backplane solves the same problem as the manual Redis pub/sub approach in this
 appendix, but with less code and built-in group semantics.
 
-**When raw WebSockets are the right choice**: polyglot systems (this book's six-language
+**When raw WebSockets are the right choice**: polyglot systems (this book's five-language
 examples), binary protobuf framing (SignalR uses its own MessagePack or JSON protocol),
 or when you need control over the exact wire format for interop with non-.NET clients.
 
@@ -505,14 +505,14 @@ Deployment down by one and confirm the dropped clients reconnect with backoff an
 resume from their last sequence rather than losing the stream.
 
 ```bash
-cd examples/16-websockets/python     # or any of the six language stacks
+cd examples/16-websockets/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running stack
-(6/6 in each of the six languages), asserting both pods report healthy, a client can
+(6/6 in each of the five languages), asserting both pods report healthy, a client can
 open a WebSocket connection to `ws-pod-1`, a message sent through `ws-pod-2`'s REST
 API arrives on that client over the Redis pub/sub backplane, a broadcast from
 `ws-pod-2` reaches a client connected to `ws-pod-1`, and the `seq` field on a burst of

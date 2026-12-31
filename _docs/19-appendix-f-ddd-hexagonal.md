@@ -316,10 +316,10 @@ treatment is Vlad Khononov's *Learning Domain-Driven Design* (O'Reilly, 2021).
 ## Build, run, observe
 
 Test the isolation claim directly, because it is the one that pays the rent. In the
-domain package (`domain/` in Python or C++, the application service and its port
+domain package (`domain/` in Python, the application service and its port
 interfaces in the JVM and .NET versions): grep for framework imports: there should be
 no `fastapi`, no `org.springframework.web`, no `Microsoft.AspNetCore`, no
-`drogon`/`grpc`, no database driver. The application service should import only its own
+`grpc`, no database driver. The application service should import only its own
 domain types and the ports it declares. Then prove replaceability by construction: add
 a second driving adapter (a gRPC endpoint, or a Kafka consumer) that calls the *same*
 `PlaceOrder` use case, and confirm the domain files do not change in that diff; only a
@@ -327,14 +327,14 @@ new adapter file appears. A clean domain import list plus a no-domain-change dif
 you bolt on a protocol is hexagonal architecture holding.
 
 ```bash
-cd examples/19-ddd-hexagonal/python     # or any of the six language stacks
+cd examples/19-ddd-hexagonal/python     # or any of the five language stacks
 docker compose up -d --build --wait
 cd ..
 ./verify.sh
 ```
 
 `verify.sh` runs the language-agnostic end-to-end checks against the running stack
-(17/17 in each of the six languages), asserting the domain directory imports no web
+(17/17 in each of the five languages), asserting the domain directory imports no web
 framework, no JPA/Hibernate, no database driver, and no CDI/DI annotations; that the
 REST driving adapter can place and read back an order and rejects invalid input with
 `422`; that the CLI driving adapter (`cli-place-order`) creates an order through the

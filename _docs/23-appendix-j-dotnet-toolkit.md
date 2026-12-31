@@ -9,7 +9,7 @@ duration: 18 minutes
 ---
 
 > **This appendix is .NET-specific.** It exists only in the .NET edition of the source
-> material; the Spring Boot, Quarkus, Python, and C++ editions skip it. Every other
+> material; the Spring Boot, Quarkus, and Python editions skip it. Every other
 > chapter in this book is multi-language: this one is the reference a team moving from
 > Windows and .NET Framework keeps open in another window while they build.
 
@@ -63,7 +63,7 @@ into ASP.NET Core 10, no extra package. **Confluent.Kafka** is the Kafka client 
 without standing up a Flink cluster. **Temporalio** (the Temporal .NET SDK) pairs with the Temporal Server
 in the platform stack for durable workflows; **Stateless** fills the lightweight in-process
 state-machine slot; **NRules** is the Rete rules engine (a .NET-only library with no JVM
-or C++ equivalent). And **Wolverine** is the modern OSS mediator to reach for now that
+equivalent). And **Wolverine** is the modern OSS mediator to reach for now that
 MediatR has moved to a commercial license.
 
 ## The pinned cloud-native platform stack

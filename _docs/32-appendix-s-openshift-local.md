@@ -20,8 +20,6 @@ The scope is the same as Appendix R: one example, one node, one Kafka broker, on
 instance. What carries over is the contract between an application and its platform: the Service
 names, the Secret, the environment variables and the health endpoint. The five language overlays
 reuse the minikube overlays unchanged; the OpenShift directory adds only what the platform needs.
-C++ is not part of this appendix: Appendix R covers it, and the other five languages are enough to
-exercise every OpenShift-specific mechanism.
 
 ## The runtime
 

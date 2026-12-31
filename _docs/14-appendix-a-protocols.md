@@ -72,7 +72,7 @@ an HTTP/2 stream, and reversing all of that on the far side) is generated.
    caption="Figure A.4: How an RPC travels: a typed call in, protobuf on the wire, a typed call out" %}
 
 From the caller's side it is a single typed method: no URL, no JSON, no status-code
-mapping. This stub call is the same `ReserveStock` invocation in all six stacks;
+mapping. This stub call is the same `ReserveStock` invocation in all five stacks;
 each language gets a generated client from the one `.proto`.
 
 {% include codetabs.html langs="Spring Boot|Quarkus|.NET|Python|Go" %}
