@@ -7,16 +7,15 @@ diagram are language-agnostic and shared, so the decks differ only in their code
 slides, language chips, code-specific captions and per-language speaker notes. Two
 policy decks and their Markdown and Word companions sit beside them.
 
-## The eight decks
+## The seven decks
 
 | Deck | Language / stack | Slides |
 |------|------------------|-------:|
-| `Designing-Cloud-Native-APIs-Python.pptx` | Python 3.14 · FastAPI, aiokafka, faust-streaming | 281 |
-| `Designing-Cloud-Native-APIs-Spring.pptx` | Spring Boot 4.1.1 · Java 25 | 285 |
-| `Designing-Cloud-Native-APIs-Quarkus.pptx` | Quarkus 3.40.1 · Java 25 | 281 |
-| `Designing-Cloud-Native-APIs-DotNet.pptx` | .NET 10.0.12 · C# 14 (extra Appendices J, P, Q) | 312 |
-| `Designing-Cloud-Native-APIs-Go.pptx` | Go 1.27.2 | 281 |
-| `Designing-Cloud-Native-APIs-Cpp.pptx` | C++23 · GCC 15 · rdkafka++ | 281 |
+| `Designing-Cloud-Native-APIs-Python.pptx` | Python 3.14 · FastAPI, aiokafka, faust-streaming | 282 |
+| `Designing-Cloud-Native-APIs-Spring.pptx` | Spring Boot 4.1.1 · Java 25 | 286 |
+| `Designing-Cloud-Native-APIs-Quarkus.pptx` | Quarkus 3.40.1 · Java 25 | 282 |
+| `Designing-Cloud-Native-APIs-DotNet.pptx` | .NET 10.0.12 · C# 14 (extra Appendices J, P, Q) | 313 |
+| `Designing-Cloud-Native-APIs-Go.pptx` | Go 1.27.2 | 282 |
 | `K8s-Environment-Access-Policies.pptx` | Kubernetes environment access policies | 18 |
 | `Network-Policy-Process-Advisory.pptx` | Network policy process advisory | 20 |
 
@@ -77,7 +76,7 @@ The decks name the same versions as the site and `examples/`:
 - Languages and frameworks: Python 3.14 (FastAPI 0.143.0, aiokafka 0.14.0, faust-streaming
   0.15.3), Spring Boot 4.1.1 with Jackson 3, Quarkus 3.40.1, Java 25, .NET 10.0.12 with
   Confluent.Kafka 2.16.0 and Streamiz 1.8.2, Go 1.27.2 (franz-go 1.22.1, pgx 5.11.0,
-  golang-jwt 5.3.1, goka 1.1.17), C++23 on GCC 15 with CMake 4.4.4 and librdkafka 2.14.2.
+  golang-jwt 5.3.1, goka 1.1.17).
 - Platform: Kafka 4.3.1, Postgres 18, Redis 8.10.2 (AGPLv3 option), Debezium 3.7.0.Final,
   Apicurio Registry 3.3.3, flagd v0.17.0, grafana/otel-lgtm 0.36.0, Envoy v1.39.3.
 - Kubernetes: minikube v1.39.0 with Kubernetes v1.36.5, Strimzi 1.2.0, Helm v4.3.0,
@@ -95,18 +94,32 @@ The locked language stacks are listed in `CLAUDE.md`; the full pin table is in
   golang-jwt v5, the OTel Go SDK with `log/slog`, sony/gobreaker v2 and cenkalti/backoff,
   gopher-lua, goka, coder/websocket and the OpenFeature Go SDK with flagd. Windowing in
   goka is manual time-bucketing, and OTel is wired explicitly with `otelhttp` and `otelpgx`.
-- **C++** uses C++23, Drogon, grpc++, cppgraphqlgen, the librdkafka C++ API (`rdkafka++`),
-  libpq, redis-plus-plus, jwt-cpp, boost::sml, sol2 with Lua, and OpenTelemetry C++ with spdlog.
 - **Valet key and claim check** follow `examples/12-security/<lang>` in every deck: a
   signed ticket the service mints and verifies itself (an HMAC-SHA256 token, an HS256 JWT in
-  Go and C++), with object storage described generically. No cloud SDK appears anywhere.
+  Go), with object storage described generically. No cloud SDK appears anywhere.
 
 ## QA record
 
-- `deck_text.py --check` passes for all eight decks, and every slide has notes.
+- `deck_text.py --check` passes for all seven decks, and every slide has notes.
 - The voice scan reports no ban-tier hits over `lgtm-presentation`; the watch-tier hits
   that remain are recorded in `_plans/s12-manifest/watch-ledger.md` with a reason each.
 - Every changed or added slide was rendered with the brand fonts and inspected;
   `deck_fit.py` is the layout check for a render.
 - Code slides stay within 22 lines and their box; comment colouring is checked for `//`,
   `#`, `--` and `/* */` comments.
+
+## Recent repairs
+
+The five-language edition moved the C++ deck out of this book. Each language deck got one
+repair file that rewrites the six-language wording (the "all six languages" lines in
+Appendices O and R, the Newman and valet-key slides, and the timing line), replaces the
+Appendix O black-box figure with the five-box version, and sets the title-slide author to
+the brand. The edit files are applied once, in this order, after the deck's earlier files.
+
+| Deck | Repair file |
+|------|-------------|
+| Spring | `edits/Designing-Cloud-Native-APIs-Spring.fix11.json` |
+| .NET | `edits/Designing-Cloud-Native-APIs-DotNet.fix11.json` |
+| Quarkus | `edits/Designing-Cloud-Native-APIs-Quarkus.fix9.json` |
+| Python | `edits/Designing-Cloud-Native-APIs-Python.fix9.json` |
+| Go | `edits/Designing-Cloud-Native-APIs-Go.fix7.json` (also drops the sentence about the removed C++ deck) |

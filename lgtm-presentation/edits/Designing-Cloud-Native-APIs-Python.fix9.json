@@ -1,0 +1,81 @@
+{
+ "ops": [
+  {
+   "op": "replace",
+   "scope": "both",
+   "find": "an HS256 JWT in Go and C++",
+   "repl": "an HS256 JWT in Go",
+   "expect": 1
+  },
+  {
+   "op": "replace",
+   "scope": "both",
+   "find": "all six languages",
+   "repl": "all five languages",
+   "expect": 5
+  },
+  {
+   "op": "replace",
+   "scope": "both",
+   "find": "against six backends",
+   "repl": "against five backends",
+   "expect": 1
+  },
+  {
+   "op": "replace",
+   "scope": "both",
+   "find": "One collection, six backends",
+   "repl": "One collection, five backends",
+   "expect": 1
+  },
+  {
+   "op": "replace",
+   "scope": "both",
+   "find": "identical for all six.",
+   "repl": "identical for all five.",
+   "expect": 1
+  },
+  {
+   "op": "replace",
+   "scope": "both",
+   "find": "Python, C++ or Go",
+   "repl": "Python or Go",
+   "expect": 1
+  },
+  {
+   "op": "replace",
+   "scope": "both",
+   "find": "all six implementations",
+   "repl": "all five implementations",
+   "expect": 2
+  },
+  {
+   "op": "replace",
+   "scope": "both",
+   "find": "caches (a cold C++ build takes about half an hour), then",
+   "repl": "caches, then",
+   "expect": 1
+  },
+  {
+   "op": "replace",
+   "scope": "both",
+   "find": "Python 116 s · C++ 103 s · Go 104 s",
+   "repl": "Python 116 s · Go 104 s",
+   "expect": 1
+  },
+  {
+   "op": "replace_picture",
+   "sldId": 520,
+   "shape_id": 6,
+   "png": "lgtm-presentation/edits/png/27-black-box.png"
+  },
+  {
+   "op": "set_text",
+   "sldId": 256,
+   "shape_id": 20,
+   "paragraphs": [
+    "PatternCatalyst"
+   ]
+  }
+ ]
+}
