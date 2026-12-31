@@ -42,10 +42,10 @@ public class OrderController {
         int quantity = body.get("quantity") != null ? ((Number) body.get("quantity")).intValue() : 0;
 
         if (sku.isEmpty() || sku.length() > 64) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "invalid sku");
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "invalid sku");
         }
         if (quantity <= 0 || quantity > 1000) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "invalid quantity");
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "invalid quantity");
         }
 
         ReserveReply reply = inventoryStub.reserveStock(

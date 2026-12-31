@@ -65,14 +65,14 @@ public class ApiErrors extends ResponseEntityExceptionHandler {
         String detail = ex.getBindingResult().getFieldErrors().stream()
                 .map(FieldError::getDefaultMessage)
                 .collect(Collectors.joining("; "));
-        return problem(HttpStatus.UNPROCESSABLE_ENTITY, "VALIDATION_ERROR", "request validation failed",
+        return problem(HttpStatus.UNPROCESSABLE_CONTENT, "VALIDATION_ERROR", "request validation failed",
                 detail, false, null);
     }
 
     @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException ex,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-        return problem(HttpStatus.UNPROCESSABLE_ENTITY, "VALIDATION_ERROR", "request validation failed",
+        return problem(HttpStatus.UNPROCESSABLE_CONTENT, "VALIDATION_ERROR", "request validation failed",
                 "request body is missing or malformed", false, null);
     }
 

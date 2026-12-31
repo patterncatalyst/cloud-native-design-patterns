@@ -77,7 +77,7 @@ public class WsHandler extends TextWebSocketHandler {
         String payload = message.getPayload();
         try {
             JsonNode node = mapper.readTree(payload);
-            String type = node.has("type") ? node.get("type").asText() : "";
+            String type = node.has("type") ? node.get("type").asString() : "";
 
             if ("ping".equals(type)) {
                 String pong = mapper.writeValueAsString(
