@@ -1,6 +1,6 @@
 # GC LTS upgrade plan (Quarkus, Spring Boot, .NET on Java 25)
 
-Status: **APPROVED 2026-12-29** (run after rust-plan R2; S15-6 skills update may start now). Owner rule: always the newest LTS line, never intermediate releases. Research only; nothing edited.
+Status: **APPROVED 2026-12-29** (run after rust-plan R2; S15-6 skills update may start now). Owner rule: always the newest LTS line, never intermediate releases. S15-0 done; S15-1 (Quarkus) landed on `release/s15-1` (2026-12-31), pending merge.
 Every version below was checked 2026-12-29 against Maven Central, NuGet, the Red Hat
 registry/catalog (skopeo + catalog API), endoflife.date and vendor pages.
 
@@ -70,8 +70,8 @@ Pins are re-checked at each branch start. Each slice: branch, PR, `site` + `cont
 
 | id | title | files | skills | depends | group | status |
 |---|---|---|---|---|---|---|
-| S15-0 | Commit this plan; S15 row in modernization status; F4/F5 "in S15" | `_plans/gc-lts-upgrade-plan.md`, `_plans/modernization-plan.md` | lgtm-github, lgtm-professional-voice | — | 0 | todo |
-| S15-1 | **Quarkus 3.40.2.1**: BOM in 31 poms; surefire/failsafe 3.7.0; micrometer-otlp 3.8.0; flagd 0.15.1; JDK images 1.24-47; CLI pin; Quarkus deck edit + `deck_text.py --write`; CLAUDE.md lock line; `_infra/README.md` | `examples/*/quarkus/**`, `examples/PREREQUISITES.md`, `_example_pages/{index,prerequisites}.md`, `examples/_infra/README.md`, Quarkus deck edit + text, `BUILD.md`, `CLAUDE.md` | lgtm-quarkus, lgtm-idiomatic-review (S13/S14 Quarkus), lgtm-docker-stack, lgtm-presentation | R2, S15-0 | A | todo |
+| S15-0 | Commit this plan; S15 row in modernization status; F4/F5 "in S15" | `_plans/gc-lts-upgrade-plan.md`, `_plans/modernization-plan.md` | lgtm-github, lgtm-professional-voice | — | 0 | done |
+| S15-1 | **Quarkus 3.40.2.1**: BOM in 31 poms; surefire/failsafe 3.7.0; micrometer-otlp 3.8.0; flagd 0.15.1; JDK images 1.24-47; CLI pin; Quarkus deck edit + `deck_text.py --write`; CLAUDE.md lock line; `_infra/README.md` | `examples/*/quarkus/**`, `examples/PREREQUISITES.md`, `_example_pages/{index,prerequisites}.md`, `examples/_infra/README.md`, Quarkus deck edit + text, `BUILD.md`, `CLAUDE.md` | lgtm-quarkus, lgtm-idiomatic-review (S13/S14 Quarkus), lgtm-docker-stack, lgtm-presentation | R2, S15-0 | A | done |
 | S15-2 | **Spring Boot 4.2.1**: parent in 31 poms; compile on 4.1.4 with `-Xlint:deprecation` first and remove 4.0-era deprecations; prove r4j 2.4.0 in 26; OTel agent 2.34.0 + `.sha256`; JDK 1.24-47; check xolstice protoc/grpc artifacts; Spring deck edit; CLAUDE.md. Fallback Boot 4.1.4 + recorded hold | `examples/*/spring-boot/**`, READMEs, `_example_pages/*`, Spring deck edit + text, `BUILD.md`, `CLAUDE.md` | lgtm-spring-boot, lgtm-idiomatic-review (S13/S14 Spring; RestTemplate deprecated in 4.2) | R2, S15-0 | A (after S15-1) | todo |
 | S15-2b | Spike (optional): ascopes protobuf plugin 5.1.14 under UBI Maven and upstream Maven 3.10.3; adopt in 8 poms only if CI + verify pass, else re-date the hold | `examples/{02,03,11,18}/spring-boot/**`, CLAUDE.md S14 note | lgtm-spring-boot, lgtm-idiomatic-review | S15-2 | B | todo |
 | S15-3 | **.NET 10.0.16**: new ubi9 image tags; NuGet per survey; `dotnet-version: 10.0.116`; docs 23 + 29; .NET deck edit; CLAUDE.md (ubi9 HOLD re-dated) | `examples/*/dotnet/**`, `examples/30-blazor-signalr/**`, `examples.yml`, `_docs/23-*.md`, `_docs/29-appendix-p-*.md`, `_example_pages/index.md`, .NET deck edit + text, `BUILD.md`, `CLAUDE.md` | lgtm-csharp, lgtm-idiomatic-review (.NET 10) | R2, S15-0 | A | todo |
