@@ -1,0 +1,101 @@
+{
+  "terms": [
+    {
+      "id": "cpp-lang",
+      "regex": "C\\+\\+"
+    },
+    {
+      "id": "cpp-word",
+      "regex": "\\bcpp\\b"
+    },
+    {
+      "id": "drogon",
+      "regex": "Drogon",
+      "flags": "i"
+    },
+    {
+      "id": "conan",
+      "regex": "\\bConan\\b|conanfile",
+      "flags": "i"
+    },
+    {
+      "id": "rdkafka-cpp",
+      "regex": "rdkafka\\+\\+|RdKafka::"
+    },
+    {
+      "id": "librdkafka",
+      "regex": "librdkafka"
+    },
+    {
+      "id": "libpq",
+      "regex": "\\blibpq\\b"
+    },
+    {
+      "id": "cppgraphqlgen",
+      "regex": "cppgraphqlgen"
+    },
+    {
+      "id": "redis-plus-plus",
+      "regex": "redis\\+\\+|redis-plus-plus"
+    },
+    {
+      "id": "jwt-cpp",
+      "regex": "jwt-cpp"
+    },
+    {
+      "id": "boost-sml",
+      "regex": "boost::sml|Boost\\.SML"
+    },
+    {
+      "id": "sol2",
+      "regex": "\\bsol2\\b"
+    },
+    {
+      "id": "spdlog",
+      "regex": "spdlog"
+    },
+    {
+      "id": "gcc-toolset",
+      "regex": "gcc-toolset"
+    },
+    {
+      "id": "cmake",
+      "regex": "\\bCMake",
+      "flags": "i"
+    },
+    {
+      "id": "cmakelists",
+      "regex": "CMakeLists"
+    },
+    {
+      "id": "raii",
+      "regex": "\\bRAII\\b"
+    },
+    {
+      "id": "grpc-cpp",
+      "regex": "grpc\\+\\+"
+    },
+    {
+      "id": "otel-cpp",
+      "regex": "opentelemetry-cpp"
+    },
+    {
+      "id": "coroutines",
+      "regex": "co_await|co_return|co_yield"
+    },
+    {
+      "id": "std-ns",
+      "regex": "std::"
+    },
+    {
+      "id": "trantor",
+      "regex": "\\btrantor\\b",
+      "flags": "i"
+    },
+    {
+      "id": "cpp-file",
+      "regex": "\\.(cpp|hpp)\\b"
+    }
+  ],
+  "allow": []
+}
