@@ -4,9 +4,9 @@ Four communication styles — REST, gRPC, async events (Kafka), and GraphQL — 
 
 ## Framework & libraries
 
-- **Framework**: Spring Boot 4.1.1, Java 25 (Web, GraphQL, gRPC)
-- **Libraries**: spring-boot-starter-graphql, spring-boot-starter-kafka (Spring Kafka 4), spring-boot-starter-grpc-server (inventory) and spring-boot-starter-grpc-client (callers), Spring gRPC 1.1.1, OpenTelemetry Java agent 2.32.0
-- **Container base**: `ubi10/openjdk-25-runtime:1.24-15` (UID 185)
+- **Framework**: Spring Boot 4.2.1, Java 25 (Web, GraphQL, gRPC)
+- **Libraries**: spring-boot-starter-graphql, spring-boot-starter-kafka (Spring Kafka 4), spring-boot-starter-grpc-server (inventory) and spring-boot-starter-grpc-client (callers), Spring gRPC 1.1.2, OpenTelemetry Java agent 2.34.0
+- **Container base**: `ubi10/openjdk-25-runtime:1.24-47` (UID 185)
 
 ## Run
 

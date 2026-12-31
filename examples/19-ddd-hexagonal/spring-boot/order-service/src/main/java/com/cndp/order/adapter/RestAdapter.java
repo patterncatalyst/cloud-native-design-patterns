@@ -47,7 +47,7 @@ public class RestAdapter {
             Order order = placeOrder.execute(cmd);
             return ResponseEntity.status(HttpStatus.CREATED).body(OrderView.of(order));
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+            return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT)
                     .body(Map.of("detail", e.getMessage()));
         }
     }

@@ -4,9 +4,9 @@ Strangler fig pattern — router proxies to the monolith, decorator intercepts a
 
 ## Framework & libraries
 
-- **Framework**: Spring Boot 4.1.1, Java 25 (Web, Data Redis, Kafka)
+- **Framework**: Spring Boot 4.2.1, Java 25 (Web, Data Redis, Kafka)
 - **Libraries**: spring-boot-starter-webmvc, spring-boot-starter-data-redis, spring-boot-starter-kafka (Spring Kafka 4)
-- **Container base**: `ubi10/openjdk-25-runtime:1.24-15` (UID 185)
+- **Container base**: `ubi10/openjdk-25-runtime:1.24-47` (UID 185)
 
 ## Run
 
@@ -30,7 +30,7 @@ cd .. && bash verify.sh
 
 ## Implementation notes
 
-Uses `RestTemplate` for proxying. Redis via `StringRedisTemplate`. Kafka via `KafkaTemplate`.
+Uses `RestClient` for proxying. Redis via `StringRedisTemplate`. Kafka via `KafkaTemplate`.
 
 ## Environment variables
 

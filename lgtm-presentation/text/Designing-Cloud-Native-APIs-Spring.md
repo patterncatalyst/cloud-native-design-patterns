@@ -8,9 +8,9 @@ From principles to a running system on Kubernetes — communication, composition
 
 PatternCatalyst
 
-> Welcome and framing. This is a working architect's tour of designing cloud-native APIs on Spring Boot 4.1.1. We build one realistic system (five services and a gateway) and re-examine it section by section; the appendices go deep on protocols, versioning, WebSockets, sagas, errors, DDD, coupling, shutdown, L7 routing, migration, caching, failure modes, feature flags and API testing, and run Example 05 on minikube. The whole deck is a reference the audience can keep.
+> Welcome and framing. This is a working architect's tour of designing cloud-native APIs on Spring Boot 4.2.1. We build one realistic system (five services and a gateway) and re-examine it section by section; the appendices go deep on protocols, versioning, WebSockets, sagas, errors, DDD, coupling, shutdown, L7 routing, migration, caching, failure modes, feature flags and API testing, and run Example 05 on minikube. The whole deck is a reference the audience can keep.
 >
-> The running stack: Java 25 with Spring Boot 4.1.1 on Spring Framework 7.0.9 (Spring Web MVC, gRPC on grpc-java, Spring for GraphQL, Spring for Apache Kafka with Kafka Streams, Spring WebSocket, Jackson 3), on Kubernetes with Kafka, Istio and KEDA, traced by the OpenTelemetry Java agent. The platform around the code (Strimzi, Apicurio, OpenMetadata, the LGTM stack) is the same whatever the language; Spring Boot is how these services are written.
+> The running stack: Java 25 with Spring Boot 4.2.1 on Spring Framework 7.1.1 (Spring Web MVC, gRPC on grpc-java, Spring for GraphQL, Spring for Apache Kafka with Kafka Streams, Spring WebSocket, Jackson 3), on Kubernetes with Kafka, Istio and KEDA, traced by the OpenTelemetry Java agent. The platform around the code (Strimzi, Apicurio, OpenMetadata, the LGTM stack) is the same whatever the language; Spring Boot is how these services are written.
 
 ## [002] AGENDA · Agenda (sldId 257)
 
@@ -896,7 +896,7 @@ The agent exports OTLP: traces to Tempo, metrics to Mimir, logs to Loki, all key
 
 p. 52
 
-> The payoff line is how little code this takes. The examples attach the OpenTelemetry Java agent 2.32.0 with JAVA_TOOL_OPTIONS in the Containerfile; Spring Boot 4 needs no tracing starter. The Containerfile downloads the agent jar from Maven Central and checks it against a pinned SHA-256.
+> The payoff line is how little code this takes. The examples attach the OpenTelemetry Java agent 2.34.0 with JAVA_TOOL_OPTIONS in the Containerfile; Spring Boot 4 needs no tracing starter. The Containerfile downloads the agent jar from Maven Central and checks it against a pinned SHA-256.
 >
 > Every Spring MVC endpoint, RestClient call, gRPC invocation, JDBC query and Kafka producer and consumer is instrumented: spans are created and W3C trace context is propagated with zero code, and the agent writes trace_id and span_id into the logback MDC. Configuration is environment only: the service name, the OTLP endpoint and the sampler.
 >
@@ -3011,7 +3011,7 @@ Still one deployable, but with strict in-process module boundaries enforced by b
 
 p. 179
 
-> The intermediate pattern that's often the right destination, not a stepping stone. Modules within one Spring Boot process have clear public APIs and private internals that other modules cannot reach. Enforcement is the key bit: Spring Modulith (org.springframework.modulith:spring-modulith-starter-core, GA since the Spring Boot 3 line and supported on Spring Boot 4.1.1) gives you first-class module boundaries with @ApplicationModule, package-private internals, and ApplicationModuleListener for cross-module events. ArchUnit in CI is the testing-time enforcement. Modules can share a database, but each owns a schema and no cross-schema joins are allowed. Spring Modulith specifically anticipates this — each @ApplicationModule documents itself as a candidate service.
+> The intermediate pattern is often the right destination. Modules within one Spring Boot process have clear public APIs and private internals that other modules cannot reach. Enforcement is the key bit: Spring Modulith (org.springframework.modulith:spring-modulith-starter-core, GA since the Spring Boot 3 line; Spring Modulith 2.2 targets Spring Boot 4.2) gives you first-class module boundaries with @ApplicationModule, package-private internals, and ApplicationModuleListener for cross-module events. ArchUnit in CI is the testing-time enforcement. Modules can share a database, but each owns a schema and no cross-schema joins are allowed. Spring Modulith specifically anticipates this: each @ApplicationModule documents itself as a candidate service.
 
 ## [205] APPENDIX K · DECOMPOSED DBS · Modular monolith with decomposed databases (sldId 460)
 

@@ -73,10 +73,10 @@ public class RedisBackplane implements MessageListener {
     public void onMessage(Message message, byte[] pattern) {
         try {
             JsonNode node = mapper.readTree(message.getBody());
-            String senderPod = node.has("pod") ? node.get("pod").asText() : "";
+            String senderPod = node.has("pod") ? node.get("pod").asString() : "";
             String target = node.has("target") && !node.get("target").isNull()
-                    ? node.get("target").asText() : null;
-            String data = node.has("data") ? node.get("data").asText() : "";
+                    ? node.get("target").asString() : null;
+            String data = node.has("data") ? node.get("data").asString() : "";
 
             // Skip messages from this pod (already delivered locally)
             if (podName.equals(senderPod)) {

@@ -4,9 +4,9 @@ Database-per-service pattern — schema isolation, versioned migrations, and tra
 
 ## Framework & libraries
 
-- **Framework**: Spring Boot 4.1.1, Java 25 (Web, Data JPA, Actuator)
+- **Framework**: Spring Boot 4.2.1, Java 25 (Web, Data JPA, Actuator)
 - **Libraries**: spring-boot-starter-data-jpa, spring-boot-starter-actuator, PostgreSQL driver, OpenTelemetry Java agent
-- **Container base**: `ubi10/openjdk-25-runtime:1.24-15` (UID 185)
+- **Container base**: `ubi10/openjdk-25-runtime:1.24-47` (UID 185)
 
 ## Run
 
