@@ -15,8 +15,8 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
         <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
-        <quarkus.platform.version>3.40.1</quarkus.platform.version>
-        <surefire-plugin.version>3.6.0</surefire-plugin.version>
+        <quarkus.platform.version>3.40.2.1</quarkus.platform.version>
+        <surefire-plugin.version>3.7.0</surefire-plugin.version>
     </properties>
 
     <dependencyManagement>
@@ -48,7 +48,7 @@
         <dependency>
             <groupId>dev.openfeature.contrib.providers</groupId>
             <artifactId>flagd</artifactId>
-            <version>0.14.2</version>
+            <version>0.15.1</version>
         </dependency>
         <dependency>
             <groupId>org.apache.commons</groupId>

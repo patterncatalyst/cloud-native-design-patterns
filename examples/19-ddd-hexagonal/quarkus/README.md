@@ -4,9 +4,9 @@ Hexagonal (ports-and-adapters) architecture — domain logic isolated from infra
 
 ## Framework & libraries
 
-- **Framework**: Quarkus 3.40.1 LTS (REST, JDBC)
+- **Framework**: Quarkus 3.40.2.1 LTS (REST, JDBC)
 - **Libraries**: quarkus-rest, quarkus-rest-jackson, quarkus-jdbc-postgresql, quarkus-agroal
-- **Container base**: `registry.access.redhat.com/ubi10/openjdk-25:1.24-15` (build), `registry.access.redhat.com/ubi10/openjdk-25-runtime:1.24-15` (runtime)
+- **Container base**: `registry.access.redhat.com/ubi10/openjdk-25:1.24-47` (build), `registry.access.redhat.com/ubi10/openjdk-25-runtime:1.24-47` (runtime)
 
 ## Run
 

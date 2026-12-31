@@ -86,7 +86,7 @@ examples/
       Containerfile / services  # Spring Boot 4.1.1 (JDK 25) application code
     quarkus/
       compose.yaml
-      Containerfile / services  # Quarkus 3.40.1 LTS (JDK 25) application code
+      Containerfile / services  # Quarkus 3.40.2.1 LTS (JDK 25) application code
     dotnet/
       compose.yaml
       Containerfile.<svc> / services  # ASP.NET Core (.NET 10.0.12) application code

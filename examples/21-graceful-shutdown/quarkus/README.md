@@ -4,9 +4,9 @@ SIGTERM handling — drain in-flight requests, stop accepting new ones, close DB
 
 ## Framework & libraries
 
-- **Framework**: Quarkus 3.40.1 LTS (Quarkus REST, Hibernate ORM with Panache, SmallRye Health)
+- **Framework**: Quarkus 3.40.2.1 LTS (Quarkus REST, Hibernate ORM with Panache, SmallRye Health)
 - **Libraries**: quarkus-rest, quarkus-rest-jackson, quarkus-jdbc-postgresql, quarkus-hibernate-orm-panache, quarkus-smallrye-health
-- **Container base**: `registry.access.redhat.com/ubi10/openjdk-25:1.24-15` (build), `registry.access.redhat.com/ubi10/openjdk-25-runtime:1.24-15` (runtime)
+- **Container base**: `registry.access.redhat.com/ubi10/openjdk-25:1.24-47` (build), `registry.access.redhat.com/ubi10/openjdk-25-runtime:1.24-47` (runtime)
 
 ## Run
 

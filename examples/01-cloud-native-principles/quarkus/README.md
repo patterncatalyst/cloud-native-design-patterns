@@ -4,9 +4,9 @@ Twelve-factor env-based config and liveness/readiness probes.
 
 ## Framework & libraries
 
-- **Framework**: Quarkus 3.40.1 LTS (Quarkus REST, Hibernate ORM with Panache, SmallRye Health)
+- **Framework**: Quarkus 3.40.2.1 LTS (Quarkus REST, Hibernate ORM with Panache, SmallRye Health)
 - **Libraries**: quarkus-rest, quarkus-jdbc-postgresql, quarkus-opentelemetry
-- **Container base**: `registry.access.redhat.com/ubi10/openjdk-25:1.24-15` (build), `registry.access.redhat.com/ubi10/openjdk-25-runtime:1.24-15` (runtime)
+- **Container base**: `registry.access.redhat.com/ubi10/openjdk-25:1.24-47` (build), `registry.access.redhat.com/ubi10/openjdk-25-runtime:1.24-47` (runtime)
 
 ## Run
 
