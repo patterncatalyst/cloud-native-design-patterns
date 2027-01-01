@@ -1,6 +1,6 @@
 # GC LTS upgrade plan (Quarkus, Spring Boot, .NET on Java 25)
 
-Status: **APPROVED 2026-12-29** (run after rust-plan R2; S15-6 skills update may start now). Owner rule: always the newest LTS line, never intermediate releases. S15-0 done; S15-1 (Quarkus) merged (PR #101, 2026-12-31); S15-2 (Spring Boot) in progress on `release/s15-2`.
+Status: **APPROVED 2026-12-29** (run after rust-plan R2; S15-6 skills update may start now). Owner rule: always the newest LTS line, never intermediate releases. S15-0 done; S15-1 (Quarkus) merged (PR #101, 2026-12-31); S15-2 (Spring Boot) merged (PR #102); S15-3 (.NET) in progress on `release/s15-3`.
 Every version below was checked 2026-12-29 against Maven Central, NuGet, the Red Hat
 registry/catalog (skopeo + catalog API), endoflife.date and vendor pages.
 
@@ -32,11 +32,12 @@ and F5 (full matrix re-run) for the three stacks.
 | Confluent.Kafka / Streamiz | 2.16.0 / 1.8.2 | unchanged | | NuGet |
 | Grpc.AspNetCore / ClientFactory / Tools | 2.84.0 | **2.85.0 / 2.85.0 / 2.86.0** | | NuGet |
 | Google.Protobuf | 3.36.2 | **3.37.1** | | NuGet |
-| M.E.Http.Resilience / Caching.Hybrid | 10.10.0 | **11.1.0** (targets net10, deps 10.0.16) | | NuGet nuspec |
+| M.E.Http.Resilience | 10.10.0 | **11.1.0** (net10.0 closure stays in the 10.0 band) | | NuGet nuspec |
+| Caching.Hybrid | 10.10.0 | **10.11.1** (HOLD on 10.x; 11.1.0's net10.0 group pulls Microsoft.Extensions.* 11.0.1, the .NET 11 STS band) | newest 10.x; net10.0 deps are 10.0.13 | NuGet nuspec |
 | Polly.Extensions / RateLimiting | 8.8.0 | **8.9.1** | | NuGet |
 | OpenTelemetry .NET (Hosting / OTLP / AspNetCore) | 1.19.1 / 1.19.1 / 1.19.0 | **1.22.0** | | NuGet |
-| EF Core + runtime-band packages | 10.0.12 | **10.0.16** (HOLD on 10.0; EF Core 11 is net11-only) | | NuGet nuspec |
-| Npgsql EF / Npgsql.OpenTelemetry | 10.0.3 | **10.0.4** (HOLD; 11 needs EF Core 11) | | NuGet |
+| EF Core + runtime-band packages | 10.0.12 | **10.0.16** (HOLD: runtime-band Microsoft.* packages stay on 10.0.16 because 11.x is the .NET 11 STS band; EF Core 11 is net11-only) | | NuGet nuspec |
+| Npgsql EF / Npgsql.OpenTelemetry | 10.0.3 | **10.0.4** (HOLD: Npgsql 11 needs EF Core 11) | | NuGet |
 | StackExchange.Redis | 3.4.0 | **3.6.0** | | NuGet |
 | HotChocolate.AspNetCore | 16.6.8 | **16.8.3** | | NuGet |
 | OpenFeature / Flagd (.NET) | 2.14.1 / 0.5.0 | **2.14.2** / 0.5.0 | | NuGet |
@@ -72,9 +73,9 @@ Pins are re-checked at each branch start. Each slice: branch, PR, `site` + `cont
 |---|---|---|---|---|---|---|
 | S15-0 | Commit this plan; S15 row in modernization status; F4/F5 "in S15" | `_plans/gc-lts-upgrade-plan.md`, `_plans/modernization-plan.md` | lgtm-github, lgtm-professional-voice | — | 0 | done |
 | S15-1 | **Quarkus 3.40.2.1**: BOM in 31 poms; surefire/failsafe 3.7.0; micrometer-otlp 3.8.0; flagd 0.15.1; JDK images 1.24-47; CLI pin; Quarkus deck edit + `deck_text.py --write`; CLAUDE.md lock line; `_infra/README.md` | `examples/*/quarkus/**`, `examples/PREREQUISITES.md`, `_example_pages/{index,prerequisites}.md`, `examples/_infra/README.md`, Quarkus deck edit + text, `BUILD.md`, `CLAUDE.md` | lgtm-quarkus, lgtm-idiomatic-review (S13/S14 Quarkus), lgtm-docker-stack, lgtm-presentation | R2, S15-0 | A | done (PR #101) |
-| S15-2 | **Spring Boot 4.2.1**: parent in 31 poms; compile on 4.1.4 with `-Xlint:deprecation` first and remove 4.0-era deprecations; prove r4j 2.4.0 in 26; OTel agent 2.34.0 + `.sha256`; JDK 1.24-47; check xolstice protoc/grpc artifacts; Spring deck edit; CLAUDE.md. Fallback Boot 4.1.4 + recorded hold | `examples/*/spring-boot/**`, READMEs, `_example_pages/*`, Spring deck edit + text, `BUILD.md`, `CLAUDE.md` | lgtm-spring-boot, lgtm-idiomatic-review (S13/S14 Spring; RestTemplate deprecated in 4.2) | R2, S15-0 | A (after S15-1) | in progress (`release/s15-2`) |
+| S15-2 | **Spring Boot 4.2.1**: parent in 31 poms; compile on 4.1.4 with `-Xlint:deprecation` first and remove 4.0-era deprecations; prove r4j 2.4.0 in 26; OTel agent 2.34.0 + `.sha256`; JDK 1.24-47; check xolstice protoc/grpc artifacts; Spring deck edit; CLAUDE.md. Fallback Boot 4.1.4 + recorded hold | `examples/*/spring-boot/**`, READMEs, `_example_pages/*`, Spring deck edit + text, `BUILD.md`, `CLAUDE.md` | lgtm-spring-boot, lgtm-idiomatic-review (S13/S14 Spring; RestTemplate deprecated in 4.2) | R2, S15-0 | A (after S15-1) | done (PR #102) |
 | S15-2b | Spike (optional): ascopes protobuf plugin 5.1.14 under UBI Maven and upstream Maven 3.10.3; adopt in 8 poms only if CI + verify pass, else re-date the hold | `examples/{02,03,11,18}/spring-boot/**`, CLAUDE.md S14 note | lgtm-spring-boot, lgtm-idiomatic-review | S15-2 | B | todo |
-| S15-3 | **.NET 10.0.16**: new ubi9 image tags; NuGet per survey; `dotnet-version: 10.0.116`; docs 23 + 29; .NET deck edit; CLAUDE.md (ubi9 HOLD re-dated) | `examples/*/dotnet/**`, `examples/30-blazor-signalr/**`, `examples.yml`, `_docs/23-*.md`, `_docs/29-appendix-p-*.md`, `_example_pages/index.md`, .NET deck edit + text, `BUILD.md`, `CLAUDE.md` | lgtm-csharp, lgtm-idiomatic-review (.NET 10) | R2, S15-0 | A | todo |
+| S15-3 | **.NET 10.0.16**: new ubi9 image tags; NuGet per survey; `dotnet-version: 10.0.116`; docs 23 + 29; .NET deck edit; CLAUDE.md (ubi9 HOLD re-dated) | `examples/*/dotnet/**`, `examples/30-blazor-signalr/**`, `examples.yml`, `_docs/23-*.md`, `_docs/29-appendix-p-*.md`, `_example_pages/index.md`, .NET deck edit + text, `BUILD.md`, `CLAUDE.md` | lgtm-csharp, lgtm-idiomatic-review (.NET 10) | R2, S15-0 | A | in progress (`release/s15-3`) |
 | S15-4 | **Validation + matrix (F5)**: `scripts/verify-matrix.sh quarkus spring-boot dotnet` (18+18+19); example 05 on minikube for the three stacks (CRC optional); render changed decks; update `verification-log.md` | `_plans/verification-log.md` (scrubbed) | lgtm-idiomatic-review, lgtm-professional-voice, lgtm-minikube-stack, lgtm-relay validate | S15-1..3 | C | todo |
 | S15-5 | **Close-out**: CLAUDE.md focus + F-table; modernization S15 done; deck-denylist stale-pin entries; cache usage check | `CLAUDE.md`, `_plans/modernization-plan.md`, `scripts/deck-denylist.json` | lgtm-github, lgtm-professional-voice | S15-4 | C | todo |
 | S15-6 | **lgtm-skills update**: lgtm-quarkus (1.24-47, OpenJDK 25.0.5.x, Maven 3.10.3, Quarkus 3.40.2.1); lgtm-spring-boot (4.2.1, JDK tag); lgtm-csharp (SDK 10.0.116); lgtm-idiomatic-review (Spring Boot 4.2, RestTemplate rule); lgtm-crc, lgtm-docker-stack, lgtm-camel (JDK tag); lgtm-presentation and lgtm-minikube-stack (version survey, owner-added); lgtm-relay dependency policy states "newest LTS where an LTS line exists" | `the lgtm-skills repo` | lgtm-github, lgtm-professional-voice | S15-0 | A' | todo |
@@ -103,11 +104,11 @@ Pins are re-checked at each branch start. Each slice: branch, PR, `site` + `cont
 2. **Boot 4.2 removals/renames**: RestTemplate deprecated, `server.forward-headers-strategy` renamed, pathmatch config deprecated (none found in use; compile with `-Xlint:deprecation` first).
 3. **Kafka client 4.4.0 vs broker 4.3.1**: compatible; keep the RocksDB native-access flag from S3.
 4. **protoc/grpc codegen drift** (protobuf-java 4.36.2, grpc-java 1.84.1; .NET Grpc.Tools 2.86.0 vs Google.Protobuf 3.37.1).
-5. **.NET holds**: runtime band 10.0.16 (EF Core 11 net11-only), Npgsql 10.0.4, images on ubi9 (no ubi10 dotnet repo), Http.Resilience 11.1.0 safe on net10.
-6. **OTel .NET 1.19 → 1.22**: read changelogs for option renames; confirm S9 OTLP settings.
+5. **.NET holds**: runtime band 10.0.16 (EF Core 11 net11-only), Npgsql 10.0.4, images on ubi9 (no ubi10 dotnet repo), Http.Resilience 11.1.0 safe on net10, Caching.Hybrid 10.11.1 (11.x pulls the 11.0 band). Accepted exception: OpenTelemetry.Api >= 1.21 depends on System.Diagnostics.DiagnosticSource 11.0.0 on net10.0 (upstream CHANGELOG 1.21.0), so OTel projects carry an app-local DiagnosticSource 11 over the 10.0.16 framework.
+6. **OTel .NET 1.19 → 1.22**: read changelogs for option renames; confirm S9 OTLP settings. 1.21+ brings DiagnosticSource 11.0.0 on net10.0 (accepted, see risk 5).
 7. **Quarkus 4.x** deferred to its first LTS.
 8. **xolstice hold** re-dated unless S15-2b passes.
 9. **CI cache**: two Maven key rotations (~0.45 GB transient each).
-10. **Tag drift**: re-run the survey at each branch start.
+10. **Tag drift**: re-run the survey at each branch start. The CI `dotnet-version` is an exact SDK pin (10.0.116), so bump it with the ubi9 image tags on every .NET patch release.
 11. **Skill staleness**: fixed in S15-6.
 12. Re-confirm CVE IDs and versions before release notes cite them.

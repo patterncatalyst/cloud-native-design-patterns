@@ -4,9 +4,9 @@ DB-backed saga orchestrator — three steps forward, reverse-order compensation 
 
 ## Framework & libraries
 
-- **Framework**: ASP.NET Core (.NET 10.0.12) minimal API
+- **Framework**: ASP.NET Core (.NET 10.0.16) minimal API
 - **Libraries**: EF Core with Npgsql, Npgsql.OpenTelemetry, OTel
-- **Container base**: registry.access.redhat.com/ubi9/dotnet-100-aspnet:9.8-1791363520 (runtime), built with ubi9/dotnet-100:9.8-1791421718; runs as UID 1001
+- **Container base**: registry.access.redhat.com/ubi9/dotnet-100-aspnet:9.9-1798034142 (runtime), built with ubi9/dotnet-100:9.9-1798065975; runs as UID 1001
 
 ## Run
 
@@ -38,7 +38,7 @@ Key variables (set by compose.yaml, override for local dev):
 
 ## Local development (without containers)
 
-Requires the .NET 10 SDK (10.0.112, runtime 10.0.12).
+Requires the .NET 10 SDK (10.0.116, runtime 10.0.16).
 
 ```bash
 dotnet run --project SagaOrchestrator

@@ -28,7 +28,7 @@ commercial-only dependencies, and nothing that requires a specific cloud.
 
 | Concern | Library | Purpose | License | NuGet |
 |---|---|---|---|---|
-| Runtime | .NET 10 (10.0.12) | LTS through Nov 2028; cross-platform | MIT | (built in) |
+| Runtime | .NET 10 (10.0.16) | LTS through Nov 2028; cross-platform | MIT | (built in) |
 | Hosting | ASP.NET Core 10 | Web host, minimal APIs, controllers, DI, config | MIT | (built in) |
 | REST | Microsoft.AspNetCore.OpenApi | OpenAPI 3 spec generation from endpoints | MIT | Microsoft.AspNetCore.OpenApi |
 | REST | FluentValidation | Expressive request validation | Apache 2.0 | FluentValidation |

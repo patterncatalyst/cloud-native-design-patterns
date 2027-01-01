@@ -6,9 +6,9 @@ circuit with no polling.
 
 ## Framework & libraries
 
-- **Framework**: ASP.NET Core (.NET 10.0.12) Blazor Server
-- **Libraries**: SignalR 10.0.12 (hub + client), SignalR.StackExchangeRedis 10.0.12 (backplane), EF Core 10.0.12 with Npgsql 10.0.3 (Postgres), OTel 1.19
-- **Container base**: registry.access.redhat.com/ubi9/dotnet-100-aspnet:9.8-1791363520 (runtime), built with ubi9/dotnet-100:9.8-1791421718; runs as UID 1001
+- **Framework**: ASP.NET Core (.NET 10.0.16) Blazor Server
+- **Libraries**: SignalR 10.0.16 (hub + client), SignalR.StackExchangeRedis 10.0.16 (backplane), EF Core 10.0.16 with Npgsql 10.0.4 (Postgres), OTel 1.22
+- **Container base**: registry.access.redhat.com/ubi9/dotnet-100-aspnet:9.9-1798034142 (runtime), built with ubi9/dotnet-100:9.9-1798065975; runs as UID 1001
 
 ## Run
 

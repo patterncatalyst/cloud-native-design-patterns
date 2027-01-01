@@ -4,9 +4,9 @@ Circuit breaker, retry with backoff, timeout, and fallback — edge-service call
 
 ## Framework & libraries
 
-- **Framework**: ASP.NET Core (.NET 10.0.12) minimal API
-- **Libraries**: Microsoft.Extensions.Http.Resilience 10.10.0 (Polly 8.8.0)
-- **Container base**: registry.access.redhat.com/ubi9/dotnet-100-aspnet:9.8-1791363520 (runtime), built with ubi9/dotnet-100:9.8-1791421718; runs as UID 1001
+- **Framework**: ASP.NET Core (.NET 10.0.16) minimal API
+- **Libraries**: Microsoft.Extensions.Http.Resilience 11.1.0 (Polly 8.9.1)
+- **Container base**: registry.access.redhat.com/ubi9/dotnet-100-aspnet:9.9-1798034142 (runtime), built with ubi9/dotnet-100:9.9-1798065975; runs as UID 1001
 
 ## Run
 
@@ -39,7 +39,7 @@ Key variables (set by compose.yaml, override for local dev):
 
 ## Local development (without containers)
 
-Requires the .NET 10 SDK (10.0.112, runtime 10.0.12).
+Requires the .NET 10 SDK (10.0.116, runtime 10.0.16).
 
 ```bash
 dotnet run --project EdgeService

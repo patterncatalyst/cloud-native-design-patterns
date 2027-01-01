@@ -166,14 +166,14 @@ published DLLs; it does not need the SDK, Roslyn, NuGet, or MSBuild.
 Every example in this book uses a two-stage Containerfile:
 
 ```dockerfile
-FROM registry.access.redhat.com/ubi9/dotnet-100:9.8-1791421718 AS build
+FROM registry.access.redhat.com/ubi9/dotnet-100:9.9-1798065975 AS build
 ENV NUGET_PACKAGES=/nuget-cache
 WORKDIR /opt/app-root/src
 COPY --chown=1001:0 OrderService/ OrderService/
 RUN --mount=type=cache,target=/nuget-cache,uid=1001,sharing=locked \
     dotnet publish OrderService/OrderService.csproj -c Release -o /opt/app-root/app
 
-FROM registry.access.redhat.com/ubi9/dotnet-100-aspnet:9.8-1791363520
+FROM registry.access.redhat.com/ubi9/dotnet-100-aspnet:9.9-1798034142
 COPY --from=build --chown=1001:0 --chmod=g=u /opt/app-root/app /opt/app-root/app
 WORKDIR /opt/app-root/app
 EXPOSE 8080
@@ -181,7 +181,7 @@ USER 1001
 ENTRYPOINT ["dotnet", "OrderService.dll"]
 ```
 
-**Stage 1 (build)** uses the SDK image (`ubi9/dotnet-100`, .NET 10.0.12, ~780 MB). It
+**Stage 1 (build)** uses the SDK image (`ubi9/dotnet-100`, .NET 10.0.16, ~780 MB). It
 copies the source and publishes. The publish restores the NuGet packages in the same
 `RUN` that mounts the package cache, as the image's non-root user (UID 1001, group 0); the
 BuildKit cache mount keeps the package cache across builds, so a rebuild restores from disk
@@ -211,8 +211,8 @@ The examples use **Red Hat Universal Base Images** (UBI) instead of the
 
 The .NET UBI images (`ubi9/dotnet-100` for SDK, `ubi9/dotnet-100-aspnet` for runtime)
 are built by Red Hat and published to `registry.access.redhat.com`. Red Hat
-builds .NET from source for RHEL (the SDK uses feature band 1xx, for example 10.0.112
-alongside runtime 10.0.12) rather than repackaging Microsoft's binaries, so versions track
+builds .NET from source for RHEL (the SDK uses feature band 1xx, for example 10.0.116
+alongside runtime 10.0.16) rather than repackaging Microsoft's binaries, so versions track
 Microsoft's releases but the build, base OS layer and support lifecycle are Red Hat's.
 
 ### What is inside the final image

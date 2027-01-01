@@ -227,5 +227,37 @@
   "id": "vendor-framework",
   "regex": "Cloud Adoption Framework|Well-Architected Framework|Azure Architecture Center|AWS Prescriptive Guidance",
   "why": "decision 7 (fix round A): cite vendor-neutral references (CNCF, NIST, OWASP, the books) instead of a cloud vendor's framework"
+ },
+ {
+  "id": "dotnet-stale-patch",
+  "regex": "(?<![\\d.])10\\.0\\.(?!4\\b)(?:[0-9]|1[0-5])\\b(?!\\.\\d)",
+  "files": [
+   "Designing-Cloud-Native-APIs-DotNet"
+  ],
+  "why": ".NET 10.0.16 runtime (S15); older 10.0.x runtime patches are stale. The (?!4\\b) exempts the Npgsql 10.0.4 pin."
+ },
+ {
+  "id": "dotnet-stale-image",
+  "regex": "dotnet-100(?:-aspnet)?:9\\.(?!9-1798(?:065975|034142)\\b)",
+  "files": [
+   "Designing-Cloud-Native-APIs-DotNet"
+  ],
+  "why": "ubi9/dotnet-100:9.9-1798065975 and -aspnet:9.9-1798034142 (S15)"
+ },
+ {
+  "id": "dotnet-stale-sdk",
+  "regex": "(?<![\\d.])10\\.0\\.1(?:0\\d|1[0-5])\\b(?!\\.\\d)",
+  "files": [
+   "Designing-Cloud-Native-APIs-DotNet"
+  ],
+  "why": ".NET SDK 10.0.116 (S15); older 10.0.1xx SDK patches are stale"
+ },
+ {
+  "id": "dotnet-hybridcache-11",
+  "regex": "HybridCache 11\\.|Caching\\.Hybrid 11\\.",
+  "files": [
+   "Designing-Cloud-Native-APIs-DotNet"
+  ],
+  "why": "Microsoft.Extensions.Caching.Hybrid stays on 10.11.1: 11.x pulls the .NET 11 STS package band (S15)"
  }
 ]

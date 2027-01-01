@@ -19,14 +19,15 @@ The C++ edition moved to the sibling repo `patterncatalyst/cloud-native-design-p
 ## Current focus
 
 The 21 runnable examples exist in all five languages (09 and 28 have no language directories, 30 is
-.NET-only). **R2 (move C++ out, five-language edition) is done** (merged, PR #100,
-2026-12-31); the plan, step table and decisions are in `_plans/r2-cpp-removal-plan.md`. **S15, the
-GC-language LTS upgrade, is in progress** per `_plans/gc-lts-upgrade-plan.md`; slice S15-1 (Quarkus
-3.40.2.1) is merged (PR #101) and slice S15-2 (Spring Boot 4.2.1) is in progress. The earlier
-staged modernization (runtime, versions, tests, CI) is tracked in `_plans/modernization-plan.md`: S0
-to S14 are done (2026-10-15); its "Open follow-ups" table lists what is left. Read the plan before
-starting a step, and update its status table when a step lands. Examples are flipped to **verified**
-(footer in the chapter) only after their `verify.sh` runs green.
+.NET-only). **R2 (move C++ out, five-language edition) is done** (merged, PR #100, 2026-12-31); the
+plan, step table and decisions are in `_plans/r2-cpp-removal-plan.md`. **S15, the GC-language LTS
+upgrade, is in progress** per `_plans/gc-lts-upgrade-plan.md`; slice S15-1 (Quarkus 3.40.2.1) is
+merged (PR #101), slice S15-2 (Spring Boot 4.2.1) is merged (PR #102) and slice S15-3 (.NET 10.0.16)
+is in progress. The earlier staged modernization (runtime, versions, tests, CI) is tracked in
+`_plans/modernization-plan.md`: S0 to S14 are done (2026-10-15); its "Open follow-ups" table lists
+what is left. Read the plan before starting a step, and update its status table when a step lands.
+Examples are flipped to **verified** (footer in the chapter) only after their `verify.sh` runs
+green.
 
 ## CI and branch protection
 
@@ -140,12 +141,18 @@ Do not use `gh cache delete --all`: it also removes the entries the current poli
     the UBI 10 `go-toolset` ships only Go 1.26.x, so it is not used as the builder.
 - **JVM / .NET / Python** (as used in the site codetabs): Spring Boot (Spring Kafka,
   `spring-boot-starter-websocket`, Kafka Streams); Quarkus (`websockets-next`, SmallRye
-  Reactive Messaging, Kafka Streams); .NET 10.0.12 (**Confluent.Kafka** 2.16.0 for Kafka —
-  MassTransit dropped: its abstraction hides the Kafka semantics the examples teach, and v9
-  moved to a commercial license; **Streamiz** 1.8.2 for stream processing; Grpc.Net for gRPC;
-  images `ubi9/dotnet-100:9.8-1791421718` and `ubi9/dotnet-100-aspnet:9.8-1791363520`, held on
-  ubi9 because Red Hat publishes no ubi10 .NET image; every NuGet package pinned exactly); Python (FastAPI, **aiokafka**, **faust-streaming** for
-  stateful processing, grpcio).
+  Reactive Messaging, Kafka Streams); .NET 10.0.16 with SDK 10.0.116
+  (**Confluent.Kafka** 2.16.0 for Kafka — MassTransit dropped: its abstraction hides the Kafka
+  semantics the examples teach, and v9 moved to a commercial license; **Streamiz** 1.8.2 for stream
+  processing; Grpc.Net for gRPC; images `ubi9/dotnet-100:9.9-1798065975` and
+  `ubi9/dotnet-100-aspnet:9.9-1798034142`, held on ubi9 because Red Hat publishes no ubi10 .NET
+  image (HOLD re-checked 2026-12-31); runtime-band Microsoft.* packages stay on 10.0.16 (11.x is the
+  .NET 11 STS band; EF Core 11 is net11-only), the Npgsql packages on 10.0.4 (Npgsql 11 needs EF
+  Core 11) and Microsoft.Extensions.Caching.Hybrid on 10.11.1 (11.x pulls the 11.0 band); accepted
+  exception: OpenTelemetry.Api 1.21 and later depends on System.Diagnostics.DiagnosticSource 11.0.0
+  on net10.0, so OTel projects carry an app-local DiagnosticSource 11 over the 10.0.16 framework;
+  every NuGet package pinned exactly); Python (FastAPI, **aiokafka**,
+  **faust-streaming** for stateful processing, grpcio).
 - **Idiomatic framework features (S13; do not hand-roll what the framework provides):**
   - Schema: `db/init` owns every schema. Hibernate runs `validate`; EF Core has no migrations and no
     `EnsureCreated`. HTTP responses are DTOs, never serialized entities.
@@ -170,10 +177,11 @@ Do not use `gh cache delete --all`: it also removes the entries the current poli
     separate bean, limits in properties; per-tenant bulkheads from the `BulkheadRegistry`); Quarkus
     uses SmallRye Fault Tolerance (annotations on a CDI bean; per-tenant bulkheads with the
     programmatic `Guard`); .NET uses Polly v8 pipelines through
-    Microsoft.Extensions.Http.Resilience 10.10.0 with Polly.Extensions and Polly.RateLimiting pinned to 8.8.0
-    (the package only sets a floor), and System.Threading.RateLimiting's `PartitionedRateLimiter` for
-    per-tenant limits; Python uses tenacity (retry) and pybreaker (breaker, around awaited calls with
-    `calling()`), bulkheads on `asyncio.Semaphore`; Go keeps sony/gobreaker and cenkalti/backoff and uses
+    Microsoft.Extensions.Http.Resilience 11.1.0 (targets net10.0) with Polly.Extensions and
+    Polly.RateLimiting pinned to 8.9.1 (the package only sets a floor), and
+    System.Threading.RateLimiting's `PartitionedRateLimiter` for per-tenant limits; Python uses
+    tenacity (retry) and pybreaker (breaker, around awaited calls with `calling()`), bulkheads on
+    `asyncio.Semaphore`; Go keeps sony/gobreaker and cenkalti/backoff and uses
     `golang.org/x/sync/semaphore` for bulkheads.
   - Contract: a full bulkhead refuses at once with 429 (never queues); `/breaker-state` is `{name, state}`
     with `closed|open|half-open`, plus whatever metrics the library exposes. Shared breaker settings:
