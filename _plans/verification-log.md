@@ -42,7 +42,9 @@ Example 05 on minikube (`examples/05-event-driven/k8s/verify-matrix.sh quarkus s
 | Spring Boot | PASS 10 passed, 0 failed | 3 | 128 s |
 | .NET | PASS 10 passed, 0 failed | 3 | 114 s |
 
-The unrelated quarkus-agent doc-search container (label `quarkus-agent-mcp`) stayed running throughout; the matrix and minikube scripts exempt it by design, so Part B was not blocked.
+The unrelated quarkus-agent doc-search container (label `quarkus-agent-mcp`) stayed running throughout; the matrix and minikube scripts exempt it by design, so the minikube run was not blocked.
+
+GitHub Actions cache after S15: one `maven-Linux-` entry, about 0.86 GB in total against the 10 GB budget (checked 2026-12-31; nothing deleted).
 
 ## 00-setting-up.md
 conceptual chapter; no runnable code. The patterns named here are defined and applied in their own chapters, where the code ships with a runnable example per language.

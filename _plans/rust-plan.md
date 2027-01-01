@@ -1,6 +1,6 @@
 # Rust plan: split the book into a GC repo and a C++/Rust repo
 
-Status: **DRAFT, awaiting owner decisions** (2026-12-29). Nothing has been created yet.
+Status: **SUPERSEDED** (2026-12-31). The split is done (R0 to R2); the live copy of this plan and the approved R3 pilot plan are in the sibling repo `cloud-native-design-patterns-systems` under `_plans/`. Original status: DRAFT (2026-12-29).
 Saved to disk first in case the session is lost; it moves into the new repo's `_plans/`
 once that repo exists.
 
