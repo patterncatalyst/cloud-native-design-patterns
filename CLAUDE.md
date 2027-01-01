@@ -25,9 +25,10 @@ upgrade, is done** (2026-12-31) per `_plans/gc-lts-upgrade-plan.md`: Quarkus 3.4
 Spring Boot 4.2.1 (PR #102), .NET 10.0.16 (PR #103), and the validation and close-out on
 `release/s15-4` (S15-4 and S15-5: 55 of 55 compose targets and example 05 on minikube pass for the
 three stacks). **Next is the Rust pilot (R3)** in the sibling repo
-`patterncatalyst/cloud-native-design-patterns-systems`, per that repo's `_plans/r3-rust-pilot-plan.md`
-(the local `_plans/rust-plan.md` is the superseded split draft). The earlier
-staged modernization (runtime, versions, tests, CI) is tracked in `_plans/modernization-plan.md`:
+`patterncatalyst/cloud-native-design-patterns-systems`, per that repo's
+`_plans/r3-rust-pilot-plan.md` (the local `_plans/rust-plan.md` is the superseded split draft).
+The earlier staged modernization (runtime, versions, tests, CI) is tracked in
+`_plans/modernization-plan.md`:
 S0 to S15 are done; its "Open follow-ups" table lists what is left. Read the plan before starting
 a step, and update its status table when a step lands.
 Examples are flipped to **verified** (footer in the chapter) only after their `verify.sh` runs
