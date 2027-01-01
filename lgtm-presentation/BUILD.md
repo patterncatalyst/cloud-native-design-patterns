@@ -147,3 +147,6 @@ older dotnet-100 image tags and `HybridCache 11.` in the .NET text copy.
 `DotNet.fix14` (S15-3) re-renders the toolkit figure (`70-appJ-pinned-libraries-dn`) to .NET
 10.0.16, sets HybridCache to 10.11.1 in the notes (11.x pulls the .NET 11 package band) and
 restores the platform-versus-language contrast in the notes wording.
+
+`DotNet.fix15` (S15-4) re-renders the toolkit figure again after its source replaced the em dash in
+the Temporal table cell with a colon.

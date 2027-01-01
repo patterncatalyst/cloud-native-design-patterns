@@ -82,7 +82,7 @@
 <text x="1136" y="534" font-size="13.5" fill="#242424">Streamiz.Kafka.Net</text>
 <text x="46" y="564" font-size="13.5" font-style="italic" fill="#5a5a5a">Workflow</text>
 <text x="206" y="564" font-size="13.5" font-weight="700" fill="#151515">Temporalio</text>
-<text x="506" y="564" font-size="13.5" fill="#242424">Temporal .NET SDK — durable execution</text>
+<text x="506" y="564" font-size="13.5" fill="#242424">Temporal .NET SDK: durable execution</text>
 <text x="1006" y="564" font-size="13.5" font-weight="700" fill="#0066CC">MIT</text>
 <text x="1136" y="564" font-size="13.5" fill="#242424">Temporalio</text>
 <rect x="40" y="574" width="1650" height="30" fill="#f4f4f4"/>

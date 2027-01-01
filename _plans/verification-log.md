@@ -8,6 +8,44 @@ reader-facing chapters now carry a `## Build, run, observe` section (the former
 the run records stay here. The `plans` collection is `output: false`, so this
 file is not published. Each entry is the footer text verbatim as it last stood.
 
+## S15 full matrix (2026-12-31)
+
+Quarkus 3.40.2.1 LTS, Spring Boot 4.2.1, .NET 10.0.16 (SDK 10.0.116), all on Docker Engine with Docker Compose. `scripts/verify-matrix.sh quarkus spring-boot dotnet` ran on `release/s15-4` after the S15-1, S15-2 and S15-3 slices merged (PRs #101, #102, #103). Result: 55 of 55 targets PASS (18 Quarkus, 18 Spring Boot, 19 .NET), 0 failures, no reruns. Check counts equal the previous full run (2026-10-13, S14) for every example.
+
+| Example | Quarkus | Spring Boot | .NET |
+|---|---|---|---|
+| 01-cloud-native-principles | PASS 13/13 | PASS 13/13 | PASS 13/13 |
+| 02-communications | PASS 10/10 | PASS 10/10 | PASS 10/10 |
+| 03-composition | PASS 8/8 | PASS 8/8 | PASS 8/8 |
+| 04-data | PASS 8/8 | PASS 8/8 | PASS 8/8 |
+| 05-event-driven | PASS 10/10 | PASS 10/10 | PASS 10/10 |
+| 06-stream-processing | PASS 11/11 | PASS 11/11 | PASS 11/11 |
+| 11-observability | PASS 10/10 | PASS 10/10 | PASS 10/10 |
+| 12-security | PASS 18/18 | PASS 18/18 | PASS 18/18 |
+| 16-websockets | PASS 6/6 | PASS 6/6 | PASS 6/6 |
+| 17-sagas | PASS 11/11 | PASS 11/11 | PASS 11/11 |
+| 18-errors | PASS 13/13 | PASS 13/13 | PASS 13/13 |
+| 19-ddd-hexagonal | PASS 17/17 | PASS 17/17 | PASS 17/17 |
+| 21-graceful-shutdown | PASS 17/17 | PASS 17/17 | PASS 17/17 |
+| 22-l7-routing | PASS 15/15 | PASS 15/15 | PASS 15/15 |
+| 24-monolith-to-microservices | PASS 19/19 | PASS 19/19 | PASS 19/19 |
+| 25-caching | PASS 29/29 | PASS 29/29 | PASS 29/29 |
+| 26-failure-modes | PASS 22/22 | PASS 22/22 | PASS 22/22 |
+| 27-feature-flags | PASS 14/14 | PASS 14/14 | PASS 14/14 |
+| 30-blazor-signalr | n/a | n/a | PASS 10/10 |
+
+Example 05 on minikube (`examples/05-event-driven/k8s/verify-matrix.sh quarkus spring-boot dotnet`, profile `cndp-k8s` created for the run and deleted afterwards): minikube v1.39.0, Docker driver, containerd, Kubernetes v1.36.5, Strimzi 1.2.0.
+
+| Stack | Result | Tempo services | Duration |
+|---|---|---|---|
+| Quarkus | PASS 10 passed, 0 failed | 3 | 222 s |
+| Spring Boot | PASS 10 passed, 0 failed | 3 | 128 s |
+| .NET | PASS 10 passed, 0 failed | 3 | 114 s |
+
+The unrelated quarkus-agent doc-search container (label `quarkus-agent-mcp`) stayed running throughout; the matrix and minikube scripts exempt it by design, so the minikube run was not blocked.
+
+GitHub Actions cache after S15: one `maven-Linux-` entry, about 0.86 GB in total against the 10 GB budget (checked 2026-12-31; nothing deleted).
+
 ## 00-setting-up.md
 conceptual chapter; no runnable code. The patterns named here are defined and applied in their own chapters, where the code ships with a runnable example per language.
 

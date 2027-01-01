@@ -37,7 +37,7 @@ Each step gets its own branch, a PR, green CI and a squash-merge before the next
 | S12 | docs/deck-refresh | 10 (expanded 2026-10-11) | done (plan: _plans/s12-deck-refresh-plan.md; examples 01, 21, 25 fixed and verified 6/6) |
 | S13 | refactor/idiomatic-examples (5 PRs) | 11 (added 2026-10-12) | done (PRs #73-#77; 111/111 PASS 2026-10-12; plan: _plans/s13-idiomatic-plan.md) |
 | S14 | refactor/resilience-libraries (4 PRs) | 12 (added 2026-10-12) | done (PRs #80-#83; 111/111 PASS 2026-10-13; plan: _plans/s14-resilience-plan.md) |
-| S15 | chore/gc-lts-upgrade (per-stack slices) | 13 (added 2026-12-29) | in progress (S15-1 Quarkus 3.40.2.1 first; plan: _plans/gc-lts-upgrade-plan.md) |
+| S15 | chore/gc-lts-upgrade (per-stack slices) | 13 (added 2026-12-29) | done 2026-12-31 (PRs #101-#103 and release/s15-4; plan: _plans/gc-lts-upgrade-plan.md) |
 
 
 - S13 (user, 2026-10-12): examples use each framework's idiomatic persistence: Hibernate ORM with Panache in every Quarkus example that touches a database (01, 04, 25 and any others), Spring Data JPA in the Spring Boot examples, EF Core in the .NET examples. Python (asyncpg), Go (pgx) and C++ (libpq) keep their drivers. Every changed example re-runs `verify.sh` green on Docker Engine; slides (via deck edit files) and site codetabs follow the examples, including the caching, outbox, health and write-back slides; CLAUDE.md's locked stacks name the ORMs.
@@ -52,19 +52,18 @@ R2 (2026-12-31) moved the C++ edition to the sibling repo `patterncatalyst/cloud
 | F1 | moved to systems repo (R2) | Superseded Conan cache entries (11 of 33 after S14 and the libcurl bump; usage 4.3 GB) age out after 7 days unused; expect about 3.5 GB. Check with `gh api .../actions/cache/usage`. | after 2026-10-22 |
 | F2 | moved to systems repo (R2) | ConanCenter lags upstream: librdkafka 2.16.0, opentelemetry-cpp 1.29.0, drogon 1.9.14, trantor 1.5.29. Re-run every lock with `conan lock create . --lockfile="" --update` (the empty `--lockfile` matters) and verify the changed C++ projects. | when the recipes land |
 | F3 | moved to systems repo (R2) | Dependency-capped C++ holds: protobuf 7 (grpc needs <7), abseil 20260526.0 (protobuf 6.33.5 caps it), opentelemetry-proto 1.9.0 (opentelemetry-cpp tool-requires 1.7.0), lua 5.5 (sol2), openssl 4 (drogon), taocpp-pegtl 4 (cppgraphqlgen). | newer grpc / opentelemetry-cpp / sol2 / drogon recipes |
-| F4 | in S15 (`_plans/gc-lts-upgrade-plan.md`) | Pin refresh (S15): the target pins were verified 2026-10-09. Re-check Quarkus, Spring Boot, .NET, the OTel Java agent, Python and Go modules, and the infra images for patch releases; update on a branch. | user decision |
-| F5 | in S15 (`_plans/gc-lts-upgrade-plan.md`) | Full matrix re-run (111 targets when written; 93 compose targets after R2 removed the 18 C++ ones). The last full run was 2026-10-13 (S14); later changes were verified only on the targets they touched (#86: 01, 05, 11 C++; #87: 26 x6, 12 Python). Pair it with F4. | with F4 |
+| F4 | done in S15 (2026-12-31; PRs #101-#103) | Pin refresh (S15): the target pins were verified 2026-10-09. Re-check Quarkus, Spring Boot, .NET, the OTel Java agent, Python and Go modules, and the infra images for patch releases; update on a branch. | user decision |
+| F5 | done in S15 (2026-12-31: Quarkus, Spring Boot and .NET 55/55 PASS, example 05 on minikube 10/10 for all three; 55 of 93 compose targets; Python, Go and the language-agnostic examples 09 and 28 were not re-run because S15 left them unchanged, last full run 2026-10-13) | Full matrix re-run (111 targets when written; 93 compose targets after R2 removed the 18 C++ ones). The last full run was 2026-10-13 (S14); later changes were verified only on the targets they touched (#86: 01, 05, 11 C++; #87: 26 x6, 12 Python). Pair it with F4. | with F4 |
+| F6 | open | Deck voice pass on the DotNet, Go, Quarkus and Spring decks: about 1,900 em dashes in slide text, notes and titles (PR #95 did this for Python), plus 21 figure sources under `lgtm-presentation/edits/png/src/` (re-render each) and the policy decks. Add a ban-tier em-dash rule for decks to the voice scanner in lgtm-skills so CI enforces it. | owner decision |
 
-## Target pins (verified 2026-10-09; re-check at the start of each branch)
-
-Superseded for Quarkus, Spring Boot and .NET by S15; see `_plans/gc-lts-upgrade-plan.md`.
+## Target pins (Quarkus, Spring Boot and .NET rows verified 2026-12-31 in S15; the rest 2026-10-09; re-check at the start of each branch)
 
 | Component | Version or image |
 |---|---|
-| Quarkus | 3.40.1 |
-| Spring Boot | 4.1.1, Java 25, Jackson 3, OTel Java agent |
-| JVM images | ubi10/openjdk-25:1.24-15, ubi10/openjdk-25-runtime:1.24-15 |
-| .NET | 10.0.12; images ubi9/dotnet-100:9.8-1791421718 and ubi9/dotnet-100-aspnet:9.8-1791363520 (no ubi10 image exists) |
+| Quarkus | 3.40.2.1 (LTS) |
+| Spring Boot | 4.2.1, Java 25, Jackson 3, OTel Java agent 2.34.0 |
+| JVM images | ubi10/openjdk-25:1.24-47, ubi10/openjdk-25-runtime:1.24-47 |
+| .NET | 10.0.16 (SDK 10.0.116); images ubi9/dotnet-100:9.9-1798065975 and ubi9/dotnet-100-aspnet:9.9-1798034142 (no ubi10 image exists) |
 | Python | 3.14; image ubi10/python-314-minimal:10.2-1791464217, fallback ubi9/python-314:9.8-1791466446 |
 | Go | 1.27.2; runtime ubi10/ubi-minimal:10.2-1791444377 |
 | C++ | builder ubi10/ubi:10.2-1791444044, Conan 2.33.0 |
