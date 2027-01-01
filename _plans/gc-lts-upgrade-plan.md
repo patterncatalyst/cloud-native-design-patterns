@@ -109,6 +109,6 @@ Pins are re-checked at each branch start. Each slice: branch, PR, `site` + `cont
 7. **Quarkus 4.x** deferred to its first LTS.
 8. **xolstice hold** re-dated unless S15-2b passes.
 9. **CI cache**: two Maven key rotations (~0.45 GB transient each).
-10. **Tag drift**: re-run the survey at each branch start.
+10. **Tag drift**: re-run the survey at each branch start. The CI `dotnet-version` is an exact SDK pin (10.0.116), so bump it with the ubi9 image tags on every .NET patch release.
 11. **Skill staleness**: fixed in S15-6.
 12. Re-confirm CVE IDs and versions before release notes cite them.
