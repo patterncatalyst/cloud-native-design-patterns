@@ -21,11 +21,14 @@ The C++ edition moved to the sibling repo `patterncatalyst/cloud-native-design-p
 The 21 runnable examples exist in all five languages (09 and 28 have no language directories, 30 is
 .NET-only). **R2 (move C++ out, five-language edition) is done** (merged, PR #100, 2026-12-31); the
 plan, step table and decisions are in `_plans/r2-cpp-removal-plan.md`. **S15, the GC-language LTS
-upgrade, is in progress** per `_plans/gc-lts-upgrade-plan.md`; slice S15-1 (Quarkus 3.40.2.1) is
-merged (PR #101), slice S15-2 (Spring Boot 4.2.1) is merged (PR #102) and slice S15-3 (.NET 10.0.16)
-is in progress. The earlier staged modernization (runtime, versions, tests, CI) is tracked in
-`_plans/modernization-plan.md`: S0 to S14 are done (2026-10-15); its "Open follow-ups" table lists
-what is left. Read the plan before starting a step, and update its status table when a step lands.
+upgrade, is done** (2026-12-31) per `_plans/gc-lts-upgrade-plan.md`: Quarkus 3.40.2.1 (PR #101),
+Spring Boot 4.2.1 (PR #102), .NET 10.0.16 (PR #103), and the validation and close-out on
+`release/s15-4` (S15-4 and S15-5: 55 of 55 compose targets and example 05 on minikube pass for the
+three stacks). **Next is the Rust pilot (R3)** in the sibling repo
+`patterncatalyst/cloud-native-design-patterns-systems`, per `_plans/rust-plan.md`. The earlier
+staged modernization (runtime, versions, tests, CI) is tracked in `_plans/modernization-plan.md`:
+S0 to S15 are done; its "Open follow-ups" table lists what is left. Read the plan before starting
+a step, and update its status table when a step lands.
 Examples are flipped to **verified** (footer in the chapter) only after their `verify.sh` runs
 green.
 
